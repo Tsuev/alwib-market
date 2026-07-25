@@ -52,7 +52,9 @@ const styles = tv({
     overlay: 'bg-black/50 p-2 sm:p-4 items-start sm:items-center',
     box: 'bg-[var(--surface)] rounded-[calc(var(--radius)+4px)] max-sm:rounded-[var(--radius)] w-full max-w-[780px] max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] shadow-[0_20px_60px_rgba(0,0,0,0.2)] transition-[background] duration-300 relative overflow-hidden',
     inner: 'grid grid-cols-1 sm:grid-cols-2',
-    imgWrap: 'relative aspect-[16/9] sm:aspect-square overflow-hidden bg-[var(--surface-alt)]',
+    // On mobile the gallery's thumbnail rail needs extra room; 4:3 preserves
+    // the previous 16:9-sized main image instead of compressing it vertically.
+    imgWrap: 'relative aspect-[4/3] sm:aspect-square overflow-hidden bg-[var(--surface-alt)]',
     img: 'w-full h-full object-cover',
     badge: 'absolute top-2.5 right-2.5 bg-[#E85D47] text-white text-[13px] font-bold px-2.5 py-1 rounded-full',
     closeBtn: 'absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-lg bg-[var(--surface)]/80 backdrop-blur-sm text-[var(--text-sub)] hover:bg-[var(--surface-alt)] transition-[background,color] duration-[180ms]',
