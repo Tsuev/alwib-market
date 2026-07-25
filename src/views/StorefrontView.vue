@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { tv } from 'tailwind-variants'
 import { useStoreBuilderStore } from '@/stores/storeBuilder'
 import { loadStoreBySlug } from '@/services/storeService'
-import { loadProductsPage } from '@/services/productService'
+import { loadProductsPage, type ProductCursor, type ProductSort } from '@/services/productService'
 import { getEffectiveThemeId, hasActiveSubscription, resolveVisibleProductLimit } from '@/services/subscriptionEntitlements'
 import { trackProductView, trackStoreView } from '@/services/analyticsService'
 import { applyTheme } from '@/composables/useTheme'
@@ -111,6 +111,7 @@ const publicStoreData = ref<(StoreData & { theme: string }) | null>(null)
 const publicStoreId = ref<string | null>(null)
 const publicProducts = ref<Product[]>([])
 const publicHasMore = ref(false)
+const publicNextCursor = ref<ProductCursor | null>(null)
 const loadingMoreProducts = ref(false)
 const notFound = ref(false)
 
@@ -154,6 +155,7 @@ const ready = ref(false)
 const search = ref('')
 const debouncedSearch = refDebounced(search, 300)
 const activeTag = ref<string | null>(null)
+const productSort = ref<ProductSort>('price-asc')
 const mobileGridMode = ref<'single' | 'double'>('single')
 const selectedProduct = ref<Product | null>(null)
 const cartOpen = ref(false)
@@ -181,11 +183,13 @@ async function loadMorePublicProducts() {
     }
 
     const page = await loadProductsPage(publicStoreId.value, {
-      offset: publicProducts.value.length,
+      cursor: publicNextCursor.value ?? undefined,
       limit: Math.min(PUBLIC_PRODUCTS_PAGE_SIZE, remaining),
+      sort: productSort.value,
     })
     publicProducts.value.push(...page.products)
     publicHasMore.value = page.hasMore && publicProducts.value.length < productLimit
+    publicNextCursor.value = page.nextCursor
   } finally {
     loadingMoreProducts.value = false
   }
@@ -219,11 +223,12 @@ onMounted(async () => {
       loading.value = false
       const productLimit = resolveVisibleProductLimit(activeSubscription)
       const firstPage = await loadProductsPage(id, {
-        offset: 0,
         limit: Math.min(PUBLIC_PRODUCTS_PAGE_SIZE, productLimit),
+        sort: productSort.value,
       })
       publicProducts.value = firstPage.products
       publicHasMore.value = firstPage.hasMore && publicProducts.value.length < productLimit
+      publicNextCursor.value = firstPage.nextCursor
     } catch {
       notFound.value = true
       loading.value = false
@@ -265,7 +270,7 @@ const allTags = computed(() => [...new Set(displayProducts.value.flatMap((p) => 
 
 const filtered = computed(() => {
   const q = debouncedSearch.value.toLowerCase()
-  return displayProducts.value.filter((p) => {
+  const products = displayProducts.value.filter((p) => {
     const matchSearch =
       !q ||
       p.name.toLowerCase().includes(q) ||
@@ -273,6 +278,11 @@ const filtered = computed(() => {
       p.tags.some((t) => t.includes(q))
     const matchTag = !activeTag.value || p.tags.includes(activeTag.value)
     return matchSearch && matchTag
+  })
+
+  return [...products].sort((a, b) => {
+    const comparison = a.price - b.price || a.id.localeCompare(b.id)
+    return productSort.value === 'price-desc' ? -comparison : comparison
   })
 })
 
@@ -306,6 +316,22 @@ const selectedProductQuantity = computed(() =>
 )
 
 watch(filtered, () => { visibleCount.value = PAGE_SIZE })
+
+watch(productSort, async () => {
+  if (!props.slug || !publicStoreId.value) return
+
+  publicProducts.value = []
+  publicNextCursor.value = null
+  publicHasMore.value = false
+  const productLimit = resolveVisibleProductLimit(subscriptionIsActive.value)
+  const firstPage = await loadProductsPage(publicStoreId.value, {
+    limit: Math.min(PUBLIC_PRODUCTS_PAGE_SIZE, productLimit),
+    sort: productSort.value,
+  })
+  publicProducts.value = firstPage.products
+  publicHasMore.value = firstPage.hasMore && publicProducts.value.length < productLimit
+  publicNextCursor.value = firstPage.nextCursor
+})
 
 function handleProductOpen(product: Product) {
   selectedProduct.value = product
@@ -385,6 +411,11 @@ const styles = tv({
     topNoteLink:
       'text-[var(--accent)] font-semibold hover:opacity-80 transition-opacity duration-[180ms]',
     controlsRow: 'flex flex-col gap-2 sm:gap-2.5',
+    filterTools: 'flex items-center justify-end gap-3',
+    sortOptions: 'inline-flex items-center rounded-full border border-[var(--border-color)] bg-[var(--surface)] p-1',
+    sortBtn:
+      'rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--text-sub)] transition-[background,color,box-shadow] duration-[180ms] cursor-pointer hover:text-[var(--accent)]',
+    sortBtnActive: 'bg-[var(--accent)] text-white shadow-sm hover:text-white',
     searchWrap: 'relative',
     searchIcon:
       'absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-sub)] pointer-events-none',
@@ -593,6 +624,27 @@ const s = styles()
                 <rect x="5" y="5" width="14" height="14" rx="2" />
               </svg>
             </button>
+          </div>
+
+          <div :class="s.filterTools()">
+            <div :class="s.sortOptions()" aria-label="Сортировка товаров">
+              <button
+                type="button"
+                :class="[s.sortBtn(), productSort === 'price-asc' && s.sortBtnActive()]"
+                :aria-pressed="productSort === 'price-asc'"
+                @click="productSort = 'price-asc'"
+              >
+                Сначала дешёвые
+              </button>
+              <button
+                type="button"
+                :class="[s.sortBtn(), productSort === 'price-desc' && s.sortBtnActive()]"
+                :aria-pressed="productSort === 'price-desc'"
+                @click="productSort = 'price-desc'"
+              >
+                Сначала дорогие
+              </button>
+            </div>
           </div>
         </div>
 

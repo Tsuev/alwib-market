@@ -84,30 +84,67 @@ export async function loadProducts(storeId: string, options?: { limit?: number }
 export interface ProductPage {
   products: Product[]
   hasMore: boolean
+  nextCursor: ProductCursor | null
+}
+
+export type ProductSort = 'newest' | 'price-asc' | 'price-desc'
+
+/**
+ * A cursor is based on the same deterministic order as the catalogue query.
+ * `id` makes the order stable when several products have the same primary sort value.
+ */
+export interface ProductCursor {
+  value: string | number
+  id: string
 }
 
 /**
- * Loads one stable slice of a store catalogue. `range()` is zero-based and
- * inclusive, so a full page indicates that the next request may have data.
+ * Loads one cursor-based catalogue page. Unlike an offset, the cursor does
+ * not shift when a newer product is added while the buyer is scrolling.
  */
 export async function loadProductsPage(
   storeId: string,
-  { offset, limit }: { offset: number; limit: number },
+  {
+    cursor,
+    limit,
+    sort = 'newest',
+  }: { cursor?: ProductCursor; limit: number; sort?: ProductSort },
 ): Promise<ProductPage> {
-  const { data, error } = await supabase
+  const sortByPrice = sort !== 'newest'
+  const ascending = sort === 'price-asc'
+  const cursorColumn = sortByPrice ? 'price' : 'created_at'
+
+  let query = supabase
     .from('products')
     .select('*')
     .eq('store_id', storeId)
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
-    .range(offset, offset + limit - 1)
+    .order(cursorColumn, { ascending })
+    .order('id', { ascending })
+    // Request one extra row, so we can determine whether another page exists
+    // without a separate count query.
+    .limit(limit + 1)
+
+  if (cursor) {
+    const comparison = ascending ? 'gt' : 'lt'
+    query = query.or(
+      `${cursorColumn}.${comparison}.${cursor.value},and(${cursorColumn}.eq.${cursor.value},id.${comparison}.${cursor.id})`,
+    )
+  }
+
+  const { data, error } = await query
 
   if (error) throw new Error(error.message)
 
   const rows = (data ?? []) as DbProduct[]
+  const pageRows = rows.slice(0, limit)
+  const lastRow = pageRows[pageRows.length - 1]
+
   return {
-    products: rows.map(fromDb),
-    hasMore: rows.length === limit,
+    products: pageRows.map(fromDb),
+    hasMore: rows.length > limit,
+    nextCursor: lastRow
+      ? { value: sortByPrice ? lastRow.price : lastRow.created_at, id: lastRow.id }
+      : null,
   }
 }
 
