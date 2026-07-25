@@ -9,6 +9,8 @@ export interface Product {
   price: number
   salePrice: number | null
   tags: string[]
+  /** Main image is always the first item. Limited to three images. */
+  photos: string[]
   photo: string | null
   views: number
 }

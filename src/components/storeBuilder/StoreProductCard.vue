@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 import { tv } from 'tailwind-variants'
 import type { Product } from '@/types/types'
-import { formatRub, calcDiscount, placeholderSvg } from '@/composables/useImageToBase64'
+import { formatRub, calcDiscount } from '@/composables/useImageToBase64'
 import CartQuantityControl from '@/components/storeBuilder/CartQuantityControl.vue'
+import ProductPhotoGallery from '@/components/storeBuilder/ProductPhotoGallery.vue'
 
 const props = withDefaults(defineProps<{
   product: Product
@@ -103,12 +104,7 @@ const hiddenTagsCount = computed(() => Math.max(props.product.tags.length - visi
     @click="emit('click', product)"
   >
     <div :class="[imgWrap(), props.compact && imgWrapCompact()]">
-      <img
-        :src="product.photo || placeholderSvg(product.name)"
-        :alt="product.name"
-        :class="img()"
-        loading="lazy"
-      />
+      <ProductPhotoGallery :photos="product.photos" :name="product.name" variant="card" />
       <div :class="[cartControl(), props.compact && cartControlCompact()]">
         <CartQuantityControl
           :quantity="props.quantity"

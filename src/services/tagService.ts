@@ -197,6 +197,7 @@ async function updateProductsTags(
         price: product.price,
         salePrice: product.sale_price,
         tags: product.tags || [],
+        photos: product.image_url ? [product.image_url] : [],
         photo: product.image_url || null,
         views: product.views ?? 0,
       })

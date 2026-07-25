@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { tv } from 'tailwind-variants'
 import { useStoreBuilderStore } from '@/stores/storeBuilder'
 import { loadStoreBySlug } from '@/services/storeService'
-import { loadProducts } from '@/services/productService'
+import { loadProductsPage } from '@/services/productService'
 import { getEffectiveThemeId, hasActiveSubscription, resolveVisibleProductLimit } from '@/services/subscriptionEntitlements'
 import { trackProductView, trackStoreView } from '@/services/analyticsService'
 import { applyTheme } from '@/composables/useTheme'
@@ -108,7 +108,10 @@ const store = useStoreBuilderStore()
 
 // Public mode state (only used when slug prop is present)
 const publicStoreData = ref<(StoreData & { theme: string }) | null>(null)
+const publicStoreId = ref<string | null>(null)
 const publicProducts = ref<Product[]>([])
+const publicHasMore = ref(false)
+const loadingMoreProducts = ref(false)
 const notFound = ref(false)
 
 // Unified accessors — template always uses these
@@ -163,6 +166,30 @@ let observer: IntersectionObserver | null = null
 let mobileMediaQuery: MediaQueryList | null = null
 
 const MOBILE_GRID_STORAGE_KEY = 'alwib-storefront-mobile-grid'
+const PUBLIC_PRODUCTS_PAGE_SIZE = 20
+
+async function loadMorePublicProducts() {
+  if (!props.slug || !publicStoreId.value || loadingMoreProducts.value || !publicHasMore.value) return
+
+  loadingMoreProducts.value = true
+  try {
+    const productLimit = resolveVisibleProductLimit(subscriptionIsActive.value)
+    const remaining = productLimit - publicProducts.value.length
+    if (remaining <= 0) {
+      publicHasMore.value = false
+      return
+    }
+
+    const page = await loadProductsPage(publicStoreId.value, {
+      offset: publicProducts.value.length,
+      limit: Math.min(PUBLIC_PRODUCTS_PAGE_SIZE, remaining),
+    })
+    publicProducts.value.push(...page.products)
+    publicHasMore.value = page.hasMore && publicProducts.value.length < productLimit
+  } finally {
+    loadingMoreProducts.value = false
+  }
+}
 
 function syncMobileViewport() {
   isMobileViewport.value = mobileMediaQuery?.matches ?? false
@@ -179,6 +206,7 @@ onMounted(async () => {
         return
       }
       const { id, theme, ...rest } = storeRow
+      publicStoreId.value = id
       const activeSubscription = hasActiveSubscription(rest)
       const effectiveTheme = getEffectiveThemeId(theme, activeSubscription)
       publicStoreData.value = { ...rest, theme: effectiveTheme }
@@ -189,9 +217,13 @@ onMounted(async () => {
       // Загружаем товары отдельно — прелоадер показывает магазин с именем/лого,
       // а товары доезжают чуть позже
       loading.value = false
-      publicProducts.value = await loadProducts(id, {
-        limit: resolveVisibleProductLimit(activeSubscription),
+      const productLimit = resolveVisibleProductLimit(activeSubscription)
+      const firstPage = await loadProductsPage(id, {
+        offset: 0,
+        limit: Math.min(PUBLIC_PRODUCTS_PAGE_SIZE, productLimit),
       })
+      publicProducts.value = firstPage.products
+      publicHasMore.value = firstPage.hasMore && publicProducts.value.length < productLimit
     } catch {
       notFound.value = true
       loading.value = false
@@ -212,7 +244,11 @@ onMounted(async () => {
   observer = new IntersectionObserver(
     (entries) => {
       if (entries[0].isIntersecting && hasMore.value) {
-        visibleCount.value += PAGE_SIZE
+        if (props.slug) {
+          void loadMorePublicProducts()
+        } else {
+          visibleCount.value += PAGE_SIZE
+        }
       }
     },
     { root: scrollRef.value, rootMargin: '200px' },
@@ -242,8 +278,12 @@ const filtered = computed(() => {
 
 const PAGE_SIZE = 16
 const visibleCount = ref(PAGE_SIZE)
-const visibleProducts = computed(() => filtered.value.slice(0, visibleCount.value))
-const hasMore = computed(() => visibleCount.value < filtered.value.length)
+const visibleProducts = computed(() =>
+  props.slug ? filtered.value : filtered.value.slice(0, visibleCount.value),
+)
+const hasMore = computed(() =>
+  props.slug ? publicHasMore.value : visibleCount.value < filtered.value.length,
+)
 const sentinelRef = ref<HTMLElement | null>(null)
 
 const cartScope = computed(() => {
@@ -608,6 +648,9 @@ const s = styles()
       </div>
 
       <div ref="sentinelRef" style="height: 1px" />
+      <p v-if="loadingMoreProducts" class="py-4 text-center text-sm text-[var(--text-sub)]">
+        Загружаем товары…
+      </p>
     </div>
 
     <footer v-if="cartTotalCount" :class="s.footer()">

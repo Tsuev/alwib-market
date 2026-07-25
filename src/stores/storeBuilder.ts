@@ -70,6 +70,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
         description: product.description,
         price: product.price,
         salePrice: product.salePrice,
+        photos: [...product.photos],
         photo: product.photo,
         tags: [...product.tags],
       })),
@@ -182,6 +183,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
       price: product.price,
       salePrice: product.salePrice,
       tags: [...product.tags],
+      photos: [...product.photos],
       photo: product.photo,
     })
   }

@@ -23,8 +23,12 @@ const photoUploading = ref(false)
 const photoPreparing = ref(false)
 const saveError = ref('')
 const errors = ref<{ name?: string; price?: string; salePrice?: string }>({})
-const selectedPhotoFile = ref<File | null>(null)
-const photoPreviewUrl = ref<string | null>(null)
+
+interface PhotoItem {
+  url?: string
+  file?: File
+  previewUrl?: string
+}
 
 const form = ref({
   name: props.product?.name ?? '',
@@ -32,8 +36,14 @@ const form = ref({
   price: props.product?.price?.toString() ?? '',
   salePrice: props.product?.salePrice?.toString() ?? '',
   tags: [...(props.product?.tags ?? [])] as string[],
-  photo: props.product?.photo ?? null,
 })
+
+const photoItems = ref<PhotoItem[]>(
+  (props.product?.photos ?? (props.product?.photo ? [props.product.photo] : []))
+    .slice(0, 3)
+    .map((url) => ({ url })),
+)
+const draggingPhotoIndex = ref<number | null>(null)
 
 onMounted(() => nextTick(() => { visible.value = true }))
 
@@ -47,7 +57,7 @@ const discount = computed(() => {
   return p && s ? calcDiscount(p, s) : 0
 })
 
-const displayPhoto = computed(() => photoPreviewUrl.value || form.value.photo)
+const canAddPhoto = computed(() => photoItems.value.length < 3)
 const suggestedTags = computed(() => {
   const selected = new Set(form.value.tags.map(normalizeTagName))
   return store.storeTags.filter((tag) => !selected.has(normalizeTagName(tag.name)))
@@ -62,10 +72,18 @@ const styles = tv({
     closeBtn: 'w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-sub)] hover:bg-[var(--surface-alt)] transition-colors duration-[180ms]',
     content: 'flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5',
     cols: 'grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-4 sm:gap-6',
-    photoZone: 'rounded-[var(--radius)] overflow-hidden border border-[var(--border-color)] transition-[border-color] duration-300',
+    photoZone: 'relative rounded-[var(--radius)] overflow-hidden border border-[var(--border-color)] transition-[border-color] duration-300',
     photoImg: 'w-full aspect-square object-cover',
     photoBtn: 'flex items-center justify-center gap-1.5 w-full py-[9px] text-xs font-semibold text-[var(--text-sub)] bg-[var(--surface-alt)] border-t border-[var(--border-color)] cursor-pointer transition-[background,color] duration-[180ms] hover:bg-[rgba(var(--accent-rgb),_0.08)] hover:text-[var(--accent)]',
     photoBtnDisabled: 'opacity-50 pointer-events-none',
+    photoList: 'flex items-center gap-2 p-2.5 overflow-x-auto',
+    photoSlot: 'group relative w-[76px] h-[76px] shrink-0 rounded-[calc(var(--radius)-3px)] overflow-hidden border border-[var(--border-color)] bg-[var(--surface-alt)] cursor-grab active:cursor-grabbing',
+    mainPhoto: 'group relative mb-2 rounded-[var(--radius)] overflow-hidden border border-[var(--border-color)] bg-[var(--surface-alt)] aspect-square cursor-grab active:cursor-grabbing',
+    photoSlotEmpty: 'w-[76px] h-[76px] shrink-0 flex flex-col items-center justify-center gap-1 rounded-[calc(var(--radius)-3px)] border border-dashed border-[var(--border-color)] text-[11px] text-[var(--text-sub)] cursor-pointer hover:text-[var(--accent)] hover:border-[var(--accent)] transition-[color,border-color] duration-180',
+    photoNumber: 'absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 bg-black/55 rounded text-[10px] font-semibold text-white',
+    photoRemove: 'absolute top-1 right-1 z-10 w-5 h-5 hidden group-hover:flex items-center justify-center rounded-full bg-black/55 text-white hover:bg-[#E85D47] transition-colors',
+    photoReplace: 'absolute inset-x-0 bottom-0 z-10 hidden group-hover:flex justify-center py-1.5 bg-black/55 text-[10px] font-medium text-white cursor-pointer',
+    photoEmpty: 'min-h-[176px] flex flex-col items-center justify-center gap-2.5 p-6 text-center text-[var(--text-sub)] cursor-pointer hover:bg-[rgba(var(--accent-rgb),_0.04)] hover:text-[var(--accent)] transition-[background,color] duration-180',
     formCol: 'flex flex-col',
     label: 'block text-[13px] sm:text-[14px] font-extrabold text-[var(--text)] uppercase tracking-[.08em] mb-2.5',
     req: 'text-[var(--accent)]',
@@ -112,9 +130,25 @@ function validate() {
 }
 
 function clearPhotoPreview() {
-  if (!photoPreviewUrl.value) return
-  URL.revokeObjectURL(photoPreviewUrl.value)
-  photoPreviewUrl.value = null
+  photoItems.value.forEach((item) => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl) })
+}
+
+function photoAt(index: number) {
+  const item = photoItems.value[index]
+  return item?.previewUrl || item?.url || null
+}
+
+function removePhoto(index: number) {
+  const [item] = photoItems.value.splice(index, 1)
+  if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl)
+}
+
+function movePhoto(toIndex: number) {
+  const fromIndex = draggingPhotoIndex.value
+  draggingPhotoIndex.value = null
+  if (fromIndex === null || fromIndex === toIndex) return
+  const [item] = photoItems.value.splice(fromIndex, 1)
+  if (item) photoItems.value.splice(toIndex, 0, item)
 }
 
 function handleTagAdd(tagName: string) {
@@ -127,14 +161,18 @@ async function handleSave() {
   saveError.value = ''
   saving.value = true
   try {
-    if (selectedPhotoFile.value) {
+    if (photoItems.value.some((item) => item.file)) {
       photoUploading.value = true
       const session = await getSession()
       if (!session) throw new Error('Не авторизован')
-      form.value.photo = await uploadPhoto(selectedPhotoFile.value, session.user.id, 'product')
-      selectedPhotoFile.value = null
+      const photos = await Promise.all(photoItems.value.map((item) =>
+        item.file ? uploadPhoto(item.file, session.user.id, 'product') : item.url,
+      ))
       clearPhotoPreview()
+      photoItems.value = photos.filter((photo): photo is string => Boolean(photo)).map((url) => ({ url }))
     }
+
+    const photos = photoItems.value.map((item) => item.url).filter((photo): photo is string => Boolean(photo))
 
     await store.saveProduct({
       ...(props.product?.id ? { id: props.product.id } : {}),
@@ -143,7 +181,8 @@ async function handleSave() {
       price: Number(form.value.price),
       salePrice: form.value.salePrice ? Number(form.value.salePrice) : null,
       tags: dedupeTagNames(form.value.tags),
-      photo: form.value.photo,
+      photos,
+      photo: photos[0] ?? null,
     })
     handleClose()
   } catch (err) {
@@ -159,22 +198,28 @@ function handleClose() {
   setTimeout(() => emit('close'), 260)
 }
 
-async function handlePhotoUpload(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0]
+async function handlePhotoUpload(e: Event, replaceIndex?: number) {
+  const files = [...((e.target as HTMLInputElement).files ?? [])]
   ;(e.target as HTMLInputElement).value = ''
-  if (!file) return
+  if (!files.length) return
 
   saveError.value = ''
   photoPreparing.value = true
 
   try {
-    const preparedFile = await preparePhotoForUpload(file)
-    selectedPhotoFile.value = preparedFile
-    clearPhotoPreview()
-    photoPreviewUrl.value = URL.createObjectURL(preparedFile)
+    const filesToAdd = files.slice(0, replaceIndex === undefined ? 3 - photoItems.value.length : 1)
+    for (const file of filesToAdd) {
+      const preparedFile = await preparePhotoForUpload(file)
+      const item: PhotoItem = { file: preparedFile, previewUrl: URL.createObjectURL(preparedFile) }
+      if (replaceIndex === undefined) {
+        photoItems.value.push(item)
+      } else {
+        const previous = photoItems.value[replaceIndex]
+        if (previous?.previewUrl) URL.revokeObjectURL(previous.previewUrl)
+        photoItems.value.splice(replaceIndex, 1, item)
+      }
+    }
   } catch (err) {
-    selectedPhotoFile.value = null
-    clearPhotoPreview()
     saveError.value = err instanceof Error ? err.message : 'Ошибка при обработке фото'
   } finally {
     photoPreparing.value = false
@@ -214,36 +259,57 @@ async function handlePhotoUpload(e: Event) {
       <div :class="s.cols()">
         <!-- Photo column -->
         <div>
-          <div :class="s.photoZone()" data-tour="product-photo">
-            <div class="relative">
-              <img
-                :src="displayPhoto || placeholderSvg(form.name || 'Фото товара', 300, 300)"
-                alt="product"
-                :class="s.photoImg()"
-              />
-              <div
-                v-if="photoUploading || photoPreparing"
-                class="absolute inset-0 flex items-center justify-center bg-black/30 backdrop-blur-[2px]"
-              >
-                <span class="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              </div>
-            </div>
-            <label :class="[s.photoBtn(), (photoUploading || photoPreparing) && s.photoBtnDisabled()]">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              {{ photoPreparing ? 'Подготавливаем…' : photoUploading ? 'Загружаем…' : selectedPhotoFile ? 'Фото выбрано' : 'Загрузить фото' }}
-              <input
-                type="file"
-                accept="image/*,.heic,.heif"
-                class="hidden"
-                :disabled="photoUploading || photoPreparing"
-                @change="handlePhotoUpload"
-              />
+          <div
+            v-if="photoItems.length"
+            :class="s.mainPhoto()"
+            draggable="true"
+            @dragstart="draggingPhotoIndex = 0"
+            @dragend="draggingPhotoIndex = null"
+            @dragover.prevent
+            @drop.prevent="movePhoto(0)"
+          >
+            <img :src="photoAt(0)!" alt="Главное фото товара" :class="s.photoImg()" />
+            <span :class="s.photoNumber()">Главная</span>
+            <button type="button" :class="s.photoRemove()" :disabled="photoUploading || photoPreparing" aria-label="Удалить главное фото" @click="removePhoto(0)">×</button>
+            <label :class="[s.photoReplace(), (photoUploading || photoPreparing) && s.photoBtnDisabled()]">Заменить главное
+              <input type="file" accept="image/*,.heic,.heif" class="hidden" :disabled="photoUploading || photoPreparing" @change="handlePhotoUpload($event, 0)" />
             </label>
           </div>
+          <div :class="s.photoZone()" data-tour="product-photo">
+            <label v-if="!photoItems.length" :class="[s.photoEmpty(), (photoUploading || photoPreparing) && s.photoBtnDisabled()]">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" /></svg>
+              <strong class="text-sm text-[var(--text)]">Добавить фотографии</strong>
+              <span class="text-xs">До 3 фото · первое станет главным</span>
+              <input type="file" multiple accept="image/*,.heic,.heif" class="hidden" :disabled="photoUploading || photoPreparing" @change="handlePhotoUpload" />
+            </label>
+            <div v-else :class="s.photoList()">
+              <div
+                v-for="(_, index) in photoItems.slice(1)"
+                :key="index + 1"
+                :class="s.photoSlot()"
+                draggable="true"
+                @dragstart="draggingPhotoIndex = index + 1"
+                @dragend="draggingPhotoIndex = null"
+                @dragover.prevent
+                @drop.prevent="movePhoto(index + 1)"
+              >
+                <img :src="photoAt(index + 1)!" :alt="`Фото товара ${index + 2}`" :class="s.photoImg()" />
+                <button type="button" :class="s.photoRemove()" :disabled="photoUploading || photoPreparing" :aria-label="`Удалить фото ${index + 2}`" @click="removePhoto(index + 1)">×</button>
+                <label :class="[s.photoReplace(), (photoUploading || photoPreparing) && s.photoBtnDisabled()]">Заменить
+                  <input type="file" accept="image/*,.heic,.heif" class="hidden" :disabled="photoUploading || photoPreparing" @change="handlePhotoUpload($event, index + 1)" />
+                </label>
+              </div>
+              <label v-if="canAddPhoto" :class="[s.photoSlotEmpty(), (photoUploading || photoPreparing) && s.photoBtnDisabled()]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" /></svg>
+                Добавить
+                <input type="file" multiple accept="image/*,.heic,.heif" class="hidden" :disabled="photoUploading || photoPreparing" @change="handlePhotoUpload" />
+              </label>
+            </div>
+            <div v-if="photoUploading || photoPreparing" class="absolute inset-0 flex items-center justify-center bg-black/30 backdrop-blur-[2px]">
+              <span class="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            </div>
+          </div>
+          <p v-if="photoItems.length > 1" class="mt-2 text-xs text-[var(--text-sub)]">Перетащите фото, чтобы выбрать главное.</p>
         </div>
 
         <!-- Form column -->

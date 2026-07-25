@@ -10,6 +10,7 @@ interface DbProduct {
   description: string | null
   tags: string[]
   image_url: string | null
+  image_urls: string[]
   price: number
   discount: number
   sale_price: number | null
@@ -20,6 +21,8 @@ interface DbProduct {
 type DbProductWrite = Omit<DbProduct, 'id' | 'created_at' | 'views'>
 
 function fromDb(row: DbProduct): Product {
+  const photos = row.image_urls.filter(Boolean).slice(0, 3)
+  if (!photos.length && row.image_url) photos.push(row.image_url)
   const salePrice =
     row.sale_price && row.sale_price > 0 && row.sale_price < row.price
       ? row.sale_price
@@ -34,7 +37,8 @@ function fromDb(row: DbProduct): Product {
     price: row.price,
     salePrice,
     tags: row.tags || [],
-    photo: row.image_url || null,
+    photos,
+    photo: photos[0] ?? null,
     views: row.views ?? 0,
   }
 }
@@ -52,7 +56,8 @@ function toDb(
     name: p.name,
     description: p.description || null,
     tags: p.tags,
-    image_url: p.photo || null,
+    image_url: p.photos[0] || null,
+    image_urls: p.photos.slice(0, 3),
     price: p.price,
     discount,
     sale_price: discount > 0 ? p.salePrice : null,
@@ -74,6 +79,36 @@ export async function loadProducts(storeId: string, options?: { limit?: number }
 
   if (error) throw new Error(error.message)
   return (data as DbProduct[]).map(fromDb)
+}
+
+export interface ProductPage {
+  products: Product[]
+  hasMore: boolean
+}
+
+/**
+ * Loads one stable slice of a store catalogue. `range()` is zero-based and
+ * inclusive, so a full page indicates that the next request may have data.
+ */
+export async function loadProductsPage(
+  storeId: string,
+  { offset, limit }: { offset: number; limit: number },
+): Promise<ProductPage> {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('store_id', storeId)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(offset, offset + limit - 1)
+
+  if (error) throw new Error(error.message)
+
+  const rows = (data ?? []) as DbProduct[]
+  return {
+    products: rows.map(fromDb),
+    hasMore: rows.length === limit,
+  }
 }
 
 export async function saveProduct(

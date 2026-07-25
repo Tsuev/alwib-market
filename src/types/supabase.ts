@@ -11,6 +11,7 @@ export interface Database {
           description: string | null
           tags: string[]
           image_url: string | null
+          image_urls: string[]
           price: number
           discount: number
           sale_price: number | null
@@ -24,6 +25,7 @@ export interface Database {
           description?: string | null
           tags?: string[]
           image_url?: string | null
+          image_urls?: string[]
           price: number
           discount?: number
           sale_price?: number | null
@@ -37,6 +39,7 @@ export interface Database {
           description?: string | null
           tags?: string[]
           image_url?: string | null
+          image_urls?: string[]
           price?: number
           discount?: number
           sale_price?: number | null

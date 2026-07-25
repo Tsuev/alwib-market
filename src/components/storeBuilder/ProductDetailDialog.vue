@@ -3,8 +3,9 @@ import { ref, nextTick, onMounted } from 'vue'
 import { tv } from 'tailwind-variants'
 import Dialog from 'primevue/dialog'
 import type { Product } from '@/types/types'
-import { formatRub, calcDiscount, placeholderSvg } from '@/composables/useImageToBase64'
+import { formatRub, calcDiscount } from '@/composables/useImageToBase64'
 import CartQuantityControl from '@/components/storeBuilder/CartQuantityControl.vue'
+import ProductPhotoGallery from '@/components/storeBuilder/ProductPhotoGallery.vue'
 
 const props = defineProps<{
   product: Product
@@ -110,11 +111,7 @@ function handleClose() {
 
     <div :class="s.inner()">
       <div :class="s.imgWrap()">
-        <img
-          :src="product.photo || placeholderSvg(product.name, 500, 500)"
-          :alt="product.name"
-          :class="s.img()"
-        />
+        <ProductPhotoGallery :photos="product.photos" :name="product.name" variant="gallery" />
         <span v-if="discount > 0" :class="s.badge()">−{{ discount }}%</span>
       </div>
 
