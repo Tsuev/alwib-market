@@ -31,7 +31,7 @@ const styles = tv({
     cartControl: 'absolute top-2.5 left-2.5 z-10',
     cartControlCompact: 'top-2 left-2',
     badge:
-      'absolute top-2.5 right-2.5 bg-[#E85D47] text-white text-[11px] font-bold px-2 py-[3px] rounded-full',
+      'absolute top-2.5 right-2.5 bg-[#E85D47] text-white text-[11px] font-bold px-2 py-[3px] rounded-full z-100',
     badgeCompact: 'top-2 right-2 text-[10px] px-1.5 py-[2px]',
     body: 'p-3.5 flex flex-col gap-1.5',
     bodyCompact: 'p-2.5 gap-1.5',

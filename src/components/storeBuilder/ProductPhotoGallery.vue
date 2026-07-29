@@ -103,7 +103,7 @@ function slideTo(index: number) {
 <style scoped>
 .product-photo-gallery { width: 100%; height: 100%; }
 .product-photo-gallery--card :deep(.carousel), .product-photo-gallery--card :deep(.carousel__viewport), .product-photo-gallery--card :deep(.carousel__track), .product-photo-gallery--card :deep(.carousel__slide) { height: 100%; }
-.product-photo-gallery__image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.product-photo-gallery__image { display: block; width: 100%; height: 100%; object-fit: contain; }
 .product-photo-gallery--card :deep(.carousel__pagination) { position: absolute; z-index: 2; bottom: 7px; width: 100%; gap: 5px; }
 .product-photo-gallery--card :deep(.carousel__pagination-button) { width: 6px; height: 6px; padding: 0; border-radius: 999px; background: rgba(255,255,255,.58); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .product-photo-gallery--card :deep(.carousel__pagination-button--active) { width: 18px; background: var(--accent); }
