@@ -13,6 +13,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('../views/ResetPasswordView.vue'),
+      meta: { public: true },
+    },
+    {
       path: '/documents/:slug(terms|privacy|offer|consent|cookies)',
       name: 'document',
       component: () => import('../views/DocumentsView.vue'),

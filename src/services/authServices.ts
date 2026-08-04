@@ -42,8 +42,13 @@ export async function signInWithGoogle() {
 
 export async function resetPassword(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/auth`,
+    redirectTo: `${window.location.origin}/reset-password`,
   })
+  return { error: error ? mapAuthError(error.message) : null }
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password })
   return { error: error ? mapAuthError(error.message) : null }
 }
 
