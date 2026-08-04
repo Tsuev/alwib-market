@@ -35,6 +35,12 @@ const router = createRouter({
       component: () => import('../views/StorefrontView.vue'),
     },
     {
+      path: '/store-catalog',
+      name: 'store-catalog',
+      component: () => import('../views/StoreCatalogView.vue'),
+      meta: { public: true },
+    },
+    {
       path: '/:slug',
       name: 'storefront',
       component: () => import('../views/StorefrontView.vue'),
