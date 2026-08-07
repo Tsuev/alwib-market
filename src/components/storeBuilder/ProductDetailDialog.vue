@@ -56,7 +56,7 @@ const styles = tv({
     // the previous 16:9-sized main image instead of compressing it vertically.
     imgWrap: 'relative aspect-[4/3] sm:aspect-square overflow-hidden bg-[var(--surface-alt)]',
     img: 'w-full h-full object-cover',
-    badge: 'absolute top-2.5 right-2.5 bg-[#E85D47] text-white text-[13px] font-bold px-2.5 py-1 rounded-full',
+    badge: 'absolute top-2.5 right-2.5 bg-[#E85D47] text-white text-[13px] font-bold px-2.5 py-1 rounded-full z-100',
     closeBtn: 'absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-lg bg-[var(--surface)]/80 backdrop-blur-sm text-[var(--text-sub)] hover:bg-[var(--surface-alt)] transition-[background,color] duration-[180ms]',
     info: 'px-4 sm:px-7 pt-4 sm:pt-5 pb-4 sm:pb-5 sm:pl-6 flex flex-col gap-3 sm:gap-3.5 overflow-y-auto max-h-[calc(100dvh-1rem)] sm:max-h-[80vh]',
     tagsRow: 'flex gap-1.5 flex-wrap',
