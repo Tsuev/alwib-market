@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { tv } from 'tailwind-variants'
 import { useStoreBuilderStore } from '@/stores/storeBuilder'
 import { loadStoreBySlug } from '@/services/storeService'
-import { loadProductsPage, type ProductCursor, type ProductSort } from '@/services/productService'
+import { loadPopularProducts, loadProductsPage, type ProductCursor, type ProductSort } from '@/services/productService'
 import { getEffectiveThemeId, hasActiveSubscription, resolveVisibleProductLimit } from '@/services/subscriptionEntitlements'
 import { trackProductView, trackStoreView } from '@/services/analyticsService'
 import { applyTheme } from '@/composables/useTheme'
@@ -15,6 +15,8 @@ import StorePreloader from '@/components/storeBuilder/StorePreloader.vue'
 import StoreProductCard from '@/components/storeBuilder/StoreProductCard.vue'
 import ProductDetailDialog from '@/components/storeBuilder/ProductDetailDialog.vue'
 import CartSheetDialog from '@/components/storeBuilder/CartSheetDialog.vue'
+import PopularProductCard from '@/components/storeBuilder/PopularProductCard.vue'
+import { Carousel, Navigation, Pagination, Slide } from 'vue3-carousel'
 import type { Product, StoreData } from '@/types/types'
 
 const props = defineProps<{ slug?: string }>()
@@ -110,6 +112,7 @@ const store = useStoreBuilderStore()
 const publicStoreData = ref<(StoreData & { theme: string }) | null>(null)
 const publicStoreId = ref<string | null>(null)
 const publicProducts = ref<Product[]>([])
+const popularProducts = ref<Product[]>([])
 const publicHasMore = ref(false)
 const publicNextCursor = ref<ProductCursor | null>(null)
 const loadingMoreProducts = ref(false)
@@ -145,6 +148,13 @@ const displayProducts = computed(() =>
   props.slug
     ? publicProducts.value
     : store.products.slice(0, resolveVisibleProductLimit(subscriptionIsActive.value)),
+)
+const displayPopularProducts = computed(() =>
+  props.slug
+    ? popularProducts.value
+    : [...store.products]
+        .sort((a, b) => b.views - a.views || a.id.localeCompare(b.id))
+        .slice(0, Math.min(3, resolveVisibleProductLimit(store.isPro))),
 )
 const subscriptionIsActive = computed(() =>
   props.slug ? !!publicStoreData.value && hasActiveSubscription(publicStoreData.value) : store.isPro,
@@ -229,6 +239,7 @@ onMounted(async () => {
       publicProducts.value = firstPage.products
       publicHasMore.value = firstPage.hasMore && publicProducts.value.length < productLimit
       publicNextCursor.value = firstPage.nextCursor
+      popularProducts.value = await loadPopularProducts(id, Math.min(3, productLimit))
     } catch {
       notFound.value = true
       loading.value = false
@@ -305,7 +316,11 @@ const cartScope = computed(() => {
 })
 
 const cart = useStorefrontCart({
-  products: displayProducts,
+  products: computed(() => [
+    ...new Map(
+      [...displayProducts.value, ...displayPopularProducts.value].map((product) => [product.id, product]),
+    ).values(),
+  ]),
   scope: cartScope,
 })
 const cartItems = computed(() => cart.items.value)
@@ -435,6 +450,11 @@ const styles = tv({
     main: 'max-w-[1100px] mx-auto px-6 py-7',
     mainWithCart: 'pb-[152px] sm:pb-[164px]',
     grid: 'grid grid-store-cols gap-5',
+    popular: 'mb-[50px]',
+    popularHeader: 'mb-3',
+    popularTitle: 'text-xl font-extrabold tracking-[-0.02em] text-[var(--text)]',
+    popularSub: 'mt-1 text-xs text-[var(--text-sub)]',
+    popularSlide: 'px-1 pb-1',
     footer:
       'fixed inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3',
     footerCard:
@@ -685,7 +705,45 @@ const s = styles()
         <small :class="s.emptySmall()">Попробуйте другой запрос или тег</small>
       </div>
 
-      <div v-else :class="s.grid()" :style="gridStyle">
+      <section v-if="displayPopularProducts.length" :class="s.popular()" aria-labelledby="popular-products-title">
+        <div :class="s.popularHeader()">
+          <h2 id="popular-products-title" :class="s.popularTitle()">Самое популярное</h2>
+        </div>
+        <Carousel
+          class="popular-carousel"
+          :items-to-show="1"
+          :items-to-scroll="1"
+          :height="300"
+          :gap="8"
+          :wrap-around="displayPopularProducts.length > 1"
+          :autoplay="displayPopularProducts.length > 1 ? 4500 : 0"
+          pause-autoplay-on-hover
+          :transition="500"
+          transition-easing="var(--ease)"
+          :i18n="{
+            ariaGallery: 'Популярные товары',
+            ariaNavigateToSlide: 'Открыть слайд {slideNumber}',
+            ariaPreviousSlide: 'Предыдущие популярные товары',
+            ariaNextSlide: 'Следующие популярные товары',
+          }"
+        >
+          <Slide v-for="product in displayPopularProducts" :key="product.id" :class="s.popularSlide()">
+            <PopularProductCard
+              :product="product"
+              :quantity="cart.getQuantity(product.id)"
+              @click="handleProductOpen(product)"
+              @increment="cart.increment"
+              @decrement="cart.decrement"
+            />
+          </Slide>
+          <template #addons>
+            <Navigation v-if="displayPopularProducts.length > 1" />
+            <Pagination v-if="displayPopularProducts.length > 1" />
+          </template>
+        </Carousel>
+      </section>
+
+      <div v-if="filtered.length" :class="s.grid()" :style="gridStyle">
         <StoreProductCard
           v-for="(product, i) in visibleProducts"
           :key="product.id"
@@ -778,5 +836,52 @@ const s = styles()
 /* Hide scrollbars on tag filter row */
 .overflow-x-auto::-webkit-scrollbar {
   display: none;
+}
+
+.popular-carousel {
+  --vc-nav-background: var(--surface-alt);
+  --vc-nav-border-radius: 999px;
+  --vc-nav-color: var(--accent);
+  --vc-nav-color-hover: var(--surface);
+  --vc-nav-height: 38px;
+  --vc-nav-width: 38px;
+  --vc-pgn-active-color: var(--accent);
+  --vc-pgn-background-color: var(--surface-alt);
+  --vc-pgn-border-radius: 999px;
+  --vc-pgn-gap: 7px;
+  --vc-pgn-height: 8px;
+  --vc-pgn-width: 8px;
+  --vc-png-bottom: 0;
+
+  padding: 0 14px 28px;
+}
+
+.popular-carousel :deep(.carousel__next),
+.popular-carousel :deep(.carousel__prev) {
+  border: 1px solid var(--accent);
+  box-shadow: 0 5px 16px rgba(var(--accent-rgb), 0.18);
+  transition: background-color 180ms, border-color 180ms, color 180ms, transform 180ms;
+}
+
+.popular-carousel :deep(.carousel__next:hover),
+.popular-carousel :deep(.carousel__prev:hover) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+.popular-carousel :deep(.carousel__pagination-button--active) {
+  width: 22px;
+}
+
+.popular-carousel :deep(.carousel__viewport),
+.popular-carousel :deep(.carousel__track),
+.popular-carousel :deep(.carousel__slide) {
+  height: 100%;
+}
+
+.popular-carousel :deep(.carousel__track),
+.popular-carousel :deep(.carousel__slide) {
+  align-items: stretch;
 }
 </style>

@@ -81,6 +81,19 @@ export async function loadProducts(storeId: string, options?: { limit?: number }
   return (data as DbProduct[]).map(fromDb)
 }
 
+export async function loadPopularProducts(storeId: string, limit = 3): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('store_id', storeId)
+    .order('views', { ascending: false })
+    .order('id', { ascending: true })
+    .limit(limit)
+
+  if (error) throw new Error(error.message)
+  return (data as DbProduct[]).map(fromDb)
+}
+
 export interface ProductPage {
   products: Product[]
   hasMore: boolean
