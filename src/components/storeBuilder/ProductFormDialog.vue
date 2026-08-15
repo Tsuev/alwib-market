@@ -133,6 +133,15 @@ function clearPhotoPreview() {
   photoItems.value.forEach((item) => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl) })
 }
 
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Не удалось прочитать изображение'))
+    reader.readAsDataURL(file)
+  })
+}
+
 function photoAt(index: number) {
   const item = photoItems.value[index]
   return item?.previewUrl || item?.url || null
@@ -164,9 +173,12 @@ async function handleSave() {
     if (photoItems.value.some((item) => item.file)) {
       photoUploading.value = true
       const session = await getSession()
-      if (!session) throw new Error('Не авторизован')
       const photos = await Promise.all(photoItems.value.map((item) =>
-        item.file ? uploadPhoto(item.file, session.user.id, 'product') : item.url,
+        item.file
+          ? session
+            ? uploadPhoto(item.file, session.user.id, 'product')
+            : fileToDataUrl(item.file)
+          : item.url,
       ))
       clearPhotoPreview()
       photoItems.value = photos.filter((photo): photo is string => Boolean(photo)).map((url) => ({ url }))

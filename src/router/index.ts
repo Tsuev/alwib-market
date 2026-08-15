@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { getSession } from '@/services/authServices'
 import { trackPageView } from '@/services/yandexMetrika'
+import { GUEST_STORE_KEY } from '@/stores/storeBuilder'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -28,11 +29,13 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView,
+      meta: { guest: true },
     },
     {
       path: '/preview',
       name: 'preview',
       component: () => import('../views/StorefrontView.vue'),
+      meta: { guest: true },
     },
     {
       path: '/store-catalog',
@@ -53,8 +56,10 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const session = await getSession()
   const isPublic = to.meta.public === true
+  const isGuest = to.meta.guest === true && typeof window !== 'undefined' &&
+    window.localStorage.getItem(GUEST_STORE_KEY) !== null
 
-  if (!session && !isPublic) return { name: 'auth' }
+  if (!session && !isPublic && !isGuest) return { name: 'auth' }
   if (session && to.name === 'auth') return { name: 'home' }
 })
 

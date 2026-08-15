@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { tv } from 'tailwind-variants'
 import { signIn, signUp, signInWithGoogle, resetPassword } from '@/services/authServices'
+import { GUEST_STORE_KEY } from '@/stores/storeBuilder'
 
 type Mode = 'login' | 'register' | 'forgot'
 
 const router = useRouter()
+const route = useRoute()
 
-const mode = ref<Mode>('login')
+const mode = ref<Mode>(route.query.mode === 'register' ? 'register' : 'login')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -88,6 +90,11 @@ async function handleGoogle() {
   const res = await signInWithGoogle()
   googleLoading.value = false
   if (res.error) error.value = res.error
+}
+
+function handleGuest() {
+  window.localStorage.setItem(GUEST_STORE_KEY, '{}')
+  router.push({ name: 'home', query: { guest: '1' } })
 }
 
 async function handleForgot() {
@@ -215,6 +222,8 @@ const styles = tv({
     // Google button
     googleBtn:
       'w-full py-[11px] rounded-[10px] border-[1.5px] border-[#E5E5E5] bg-white text-[#333] font-semibold text-[14px] flex items-center justify-center gap-2.5 cursor-pointer transition-[border-color,background] duration-[180ms] hover:border-[#10b981] hover:bg-[#f0fdf4]',
+    guestBtn:
+      'w-full py-[11px] mb-3 rounded-[10px] border-[1.5px] border-[#10b981] bg-[#ecfdf5] text-[#047857] font-semibold text-[14px] flex items-center justify-center gap-2.5 cursor-pointer transition-[background,transform] duration-[180ms] hover:bg-[#d1fae5] active:scale-[0.98]',
     legalNotice: 'mt-[-6px] mb-4 text-center text-[11px] leading-[1.55] text-[#999]',
     legalLink: 'text-[#059669] font-semibold hover:text-[#047857] underline underline-offset-2',
     spinner:
@@ -609,6 +618,20 @@ const s = styles()
             </template>
           </button>
 
+          <button
+            v-if="mode === 'login'"
+            type="button"
+            :class="s.guestBtn()"
+            style="animation: fadeUp 350ms 140ms ease both"
+            @click="handleGuest"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Зайти как гость
+          </button>
+
           <p v-if="mode === 'register'" :class="s.legalNotice()">
             Регистрируясь, вы автоматически принимаете
             <RouterLink to="/documents/terms" :class="s.legalLink()">Пользовательское соглашение</RouterLink>,
@@ -618,7 +641,7 @@ const s = styles()
           </p>
 
           <!-- Forgot password link (login mode only) -->
-          <div v-if="mode === 'login'" style="text-align: center; margin-top: -8px; margin-bottom: 12px; animation: fadeUp 350ms 140ms ease both">
+          <div v-if="mode === 'login'" style="text-align: center; margin-top: 0; margin-bottom: 12px; animation: fadeUp 350ms 140ms ease both">
             <span :class="s.formSubLink()" @click="switchMode('forgot')">Забыли пароль?</span>
           </div>
 

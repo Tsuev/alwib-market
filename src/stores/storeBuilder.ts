@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
 import type { Product, StoreData, StoreTag } from '@/types/types'
 import { applyTheme } from '@/composables/useTheme'
@@ -31,6 +31,34 @@ const DEFAULT_STORE: StoreData = {
   views: 0,
 }
 
+export const GUEST_STORE_KEY = 'alwib-guest-store'
+
+interface GuestStoreSnapshot {
+  theme: string
+  store: StoreData
+  products: Product[]
+  storeTags: StoreTag[]
+}
+
+function readGuestSnapshot(): GuestStoreSnapshot | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(GUEST_STORE_KEY)
+    return raw ? JSON.parse(raw) as GuestStoreSnapshot : null
+  } catch {
+    return null
+  }
+}
+
+function writeGuestSnapshot(snapshot: GuestStoreSnapshot): void {
+  if (typeof window === 'undefined') return
+  window.localStorage.setItem(GUEST_STORE_KEY, JSON.stringify(snapshot))
+}
+
+function guestId(): string {
+  return `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
 function sortTags(tags: StoreTag[]): StoreTag[] {
   return [...tags].sort((a, b) =>
     a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }),
@@ -45,6 +73,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
   const loading = ref(false)
   const saving = ref(false)
   const userId = ref<string | null>(null)
+  const guestMode = ref(false)
   const lastPublishedSnapshot = ref('')
 
   function buildDuplicateName(name: string): string {
@@ -81,10 +110,36 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     lastPublishedSnapshot.value = buildSnapshot()
   }
 
+  function persistGuest(): void {
+    if (!guestMode.value) return
+    writeGuestSnapshot({
+      theme: theme.value,
+      store: { ...storeData.value, id: undefined },
+      products: products.value,
+      storeTags: storeTags.value,
+    })
+  }
+
+  function loadGuestData(): void {
+    const snapshot = readGuestSnapshot()
+    const restoredStore = snapshot?.store ?? DEFAULT_STORE
+    guestMode.value = true
+    userId.value = null
+    storeData.value = { ...DEFAULT_STORE, ...restoredStore, id: undefined }
+    theme.value = snapshot?.theme ?? 'minimal'
+    products.value = snapshot?.products ?? []
+    storeTags.value = sortTags(snapshot?.storeTags ?? [])
+    applyTheme(theme.value)
+    syncPublishedSnapshot()
+    persistGuest()
+  }
+
   async function loadData(uid: string): Promise<void> {
     userId.value = uid
+    guestMode.value = false
     loading.value = true
     try {
+      const guestSnapshot = readGuestSnapshot()
       let store = await loadStore(uid)
 
       // First login after email confirmation: create an empty store automatically.
@@ -106,6 +161,31 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
       applyTheme(theme.value)
       products.value = await loadProducts(store.id)
       storeTags.value = sortTags(await loadStoreTags(store.id))
+
+      // Move the guest draft into the newly authenticated account once.
+      if (guestSnapshot) {
+        const saved = await dbSaveStore({ ...guestSnapshot.store, id: store.id }, uid, guestSnapshot.theme)
+        const { theme: migratedTheme, ...migratedStore } = saved
+        storeData.value = migratedStore
+        theme.value = migratedTheme
+        products.value = []
+        storeTags.value = []
+        for (const product of guestSnapshot.products) {
+          const ensuredTags = await ensureStoreTags(product.tags, saved.id)
+          const canonicalTags = canonicalizeTagNames(product.tags, ensuredTags)
+          products.value.push(await dbSaveProduct({
+            name: product.name,
+            description: product.description,
+            price: product.price,
+            salePrice: product.salePrice,
+            tags: canonicalTags,
+            photos: product.photos,
+            photo: product.photo,
+          }, saved.id))
+          storeTags.value = sortTags([...storeTags.value, ...ensuredTags])
+        }
+        if (typeof window !== 'undefined') window.localStorage.removeItem(GUEST_STORE_KEY)
+      }
       syncPublishedSnapshot()
     } finally {
       loading.value = false
@@ -113,6 +193,11 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
   }
 
   async function publishStore(): Promise<void> {
+    if (guestMode.value) {
+      persistGuest()
+      syncPublishedSnapshot()
+      return
+    }
     if (!userId.value) throw new Error('Не авторизован')
     saving.value = true
     try {
@@ -133,9 +218,32 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
       await dbUpdateTheme(storeData.value.id, t)
       syncPublishedSnapshot()
     }
+    persistGuest()
   }
 
   async function saveProduct(p: Omit<Product, 'id' | 'views'> & { id?: string }): Promise<void> {
+    if (guestMode.value) {
+      const saved: Product = {
+        ...p,
+        id: p.id ?? guestId(),
+        views: 0,
+        photos: [...p.photos],
+        photo: p.photos[0] ?? p.photo ?? null,
+      }
+      const index = products.value.findIndex((product) => product.id === p.id)
+      if (index >= 0) products.value[index] = saved
+      else products.value.unshift(saved)
+      const names = dedupeTagNames(p.tags)
+      for (const name of names) {
+        if (!storeTags.value.some((tag) => tag.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+          storeTags.value.push({ id: guestId(), storeId: 'guest', name, createdAt: new Date().toISOString() })
+        }
+      }
+      storeTags.value = sortTags(storeTags.value)
+      syncPublishedSnapshot()
+      persistGuest()
+      return
+    }
     if (!userId.value) throw new Error('Не авторизован')
 
     const isEditing = Boolean(p.id)
@@ -168,9 +276,16 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     }
 
     syncPublishedSnapshot()
+    persistGuest()
   }
 
   async function deleteProduct(id: string): Promise<void> {
+    if (guestMode.value) {
+      products.value = products.value.filter((p) => p.id !== id)
+      syncPublishedSnapshot()
+      persistGuest()
+      return
+    }
     await removeProduct(id)
     products.value = products.value.filter((p) => p.id !== id)
     syncPublishedSnapshot()
@@ -189,6 +304,16 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
   }
 
   async function createTag(name: string): Promise<StoreTag> {
+    if (guestMode.value) {
+      const cleaned = name.replace(/\s+/g, ' ').trim()
+      if (!cleaned) throw new Error('Введите название тега')
+      const existing = storeTags.value.find((tag) => tag.name.toLocaleLowerCase() === cleaned.toLocaleLowerCase())
+      if (existing) return existing
+      const tag = { id: guestId(), storeId: 'guest', name: cleaned.slice(0, 32), createdAt: new Date().toISOString() }
+      storeTags.value = sortTags([...storeTags.value, tag])
+      persistGuest()
+      return tag
+    }
     if (!storeData.value.id) {
       await publishStore()
     }
@@ -204,6 +329,19 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
   }
 
   async function updateTag(tagId: string, name: string): Promise<void> {
+    if (guestMode.value) {
+      const current = storeTags.value.find((tag) => tag.id === tagId)
+      const cleaned = name.replace(/\s+/g, ' ').trim().slice(0, 32)
+      if (!current || !cleaned) throw new Error('Введите название тега')
+      products.value = products.value.map((product) => ({
+        ...product,
+        tags: product.tags.map((tag) => tag === current.name ? cleaned : tag),
+      }))
+      current.name = cleaned
+      storeTags.value = sortTags(storeTags.value)
+      persistGuest()
+      return
+    }
     if (!storeData.value.id) throw new Error('Магазин не найден')
 
     const current = storeTags.value.find((tag) => tag.id === tagId)
@@ -228,6 +366,14 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
   }
 
   async function deleteTag(tagId: string): Promise<void> {
+    if (guestMode.value) {
+      const current = storeTags.value.find((tag) => tag.id === tagId)
+      if (!current) return
+      storeTags.value = storeTags.value.filter((tag) => tag.id !== tagId)
+      products.value = products.value.map((product) => ({ ...product, tags: product.tags.filter((tag) => tag !== current.name) }))
+      persistGuest()
+      return
+    }
     if (!storeData.value.id) throw new Error('Магазин не найден')
 
     const current = storeTags.value.find((tag) => tag.id === tagId)
@@ -250,6 +396,8 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
   const lockedProductsCount = computed(() => Math.max(0, products.value.length - productLimit.value))
   const hasUnpublishedChanges = computed(() => buildSnapshot() !== lastPublishedSnapshot.value)
 
+  watch([storeData, products, storeTags, theme], persistGuest, { deep: true })
+
   return {
     theme,
     storeData,
@@ -261,6 +409,8 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     productLimit,
     lockedProductsCount,
     hasUnpublishedChanges,
+    guestMode,
+    loadGuestData,
     loadData,
     publishStore,
     setTheme,

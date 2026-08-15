@@ -3,12 +3,13 @@ import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { tv } from 'tailwind-variants'
 import { useTippy } from 'vue-tippy'
+import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import InputMask from 'primevue/inputmask'
 import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { useSupabase } from '@/composables/useSupabase'
-import { useStoreBuilderStore } from '@/stores/storeBuilder'
+import { GUEST_STORE_KEY, useStoreBuilderStore } from '@/stores/storeBuilder'
 import { THEMES } from '@/constants/constants'
 import { uploadPhoto } from '@/composables/useStorageUpload'
 import { getSession, signOut } from '@/services/authServices'
@@ -44,6 +45,7 @@ const coverUploading = ref(false)
 const copied = ref(false)
 const userEmailLabel = ref('')
 const showSubscriptionSuccessDialog = ref(false)
+const showGuestPublishDialog = ref(false)
 const publishButtonRef = ref<HTMLElement | null>(null)
 let domainTimer: ReturnType<typeof setTimeout> | null = null
 let domainRequestId = 0
@@ -184,6 +186,9 @@ onMounted(async () => {
     if (!showSubscriptionSuccessDialog.value) {
       await maybeStartTour()
     }
+  } else if (route.query.guest === '1' || window.localStorage.getItem(GUEST_STORE_KEY)) {
+    store.loadGuestData()
+    userEmailLabel.value = 'Гостевой режим'
   }
 })
 
@@ -218,6 +223,15 @@ watch(
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Не удалось прочитать изображение'))
+    reader.readAsDataURL(file)
+  })
 }
 
 async function resolvePendingSubscription(userId: string): Promise<void> {
@@ -265,6 +279,11 @@ async function clearSubscriptionQuery(): Promise<void> {
 }
 
 async function handleBannerUpload(file: File) {
+  if (store.guestMode) {
+    store.storeData.photo = await fileToDataUrl(file)
+    await store.publishStore()
+    return
+  }
   const session = await getSession()
   if (!session) return
   logoUploading.value = true
@@ -298,6 +317,11 @@ async function handleStorePhotoChange(value: string | null) {
 }
 
 async function handleStoreBannerUpload(file: File) {
+  if (store.guestMode) {
+    store.storeData.banner = await fileToDataUrl(file)
+    await store.publishStore()
+    return
+  }
   const session = await getSession()
   if (!session) return
   coverUploading.value = true
@@ -356,6 +380,7 @@ function handleDomainInput(e: Event) {
 }
 
 async function checkSlugAvailable(slug: string): Promise<boolean | null> {
+  if (store.guestMode) return true
   const { data: sessionData } = await supabase.auth.getSession()
   const accessToken = sessionData.session?.access_token
   const { data, error } = await supabase.functions.invoke('check-slug', {
@@ -384,6 +409,10 @@ function validateWhatsapp(val: string | null): boolean {
 }
 
 async function handlePublish() {
+  if (store.guestMode) {
+    showGuestPublishDialog.value = true
+    return
+  }
   let hasError = false
 
   if (store.storeData.name.trim().length < 3) {
@@ -901,6 +930,27 @@ async function handleSignOut() {
     v-if="showSubscriptionSuccessDialog"
     @close="showSubscriptionSuccessDialog = false"
   />
+
+  <Dialog
+    v-model:visible="showGuestPublishDialog"
+    modal
+    :closable="true"
+    :draggable="false"
+    header="Публикация магазина"
+    :style="{ width: 'min(420px, calc(100vw - 2rem))' }"
+  >
+    <p class="text-sm leading-6 text-(--text-sub)">
+      Для публикации магазина нужно зарегистрироваться. Ваши данные сохранятся и будут применены после регистрации.
+    </p>
+    <template #footer>
+      <button
+        class="px-4 py-2.5 text-sm font-semibold text-white bg-(--accent) rounded-(--btn-radius) border-0 cursor-pointer"
+        @click="router.push({ name: 'auth', query: { mode: 'register' } })"
+      >
+        Перейти к регистрации
+      </button>
+    </template>
+  </Dialog>
 </template>
 
 <style lang="scss" scoped>
