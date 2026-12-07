@@ -38,8 +38,8 @@ const router = createRouter({
       meta: { guest: true },
     },
     {
-      path: '/store-catalog',
-      name: 'store-catalog',
+      path: '/stores',
+      name: 'stores',
       component: () => import('../views/StoreCatalogView.vue'),
       meta: { public: true },
     },
