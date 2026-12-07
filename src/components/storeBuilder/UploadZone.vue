@@ -28,19 +28,19 @@ const fileInput = ref<HTMLInputElement | null>(null)
 
 const styles = tv({
   slots: {
-    root: 'border-2 border-dashed border-[var(--border-color)] rounded-[var(--radius)] overflow-hidden cursor-pointer transition-[border-color,background] duration-200 w-full bg-[var(--surface)]',
+    root: 'border-2 border-dashed border-[var(--app-border)] rounded-[var(--app-radius)] overflow-hidden cursor-pointer transition-[border-color,background] duration-200 w-full bg-[var(--app-surface)]',
     rootSquare: 'aspect-square max-w-[320px]',
     rootBanner: 'aspect-[16/9]',
-    rootDragging: 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),_0.04)]',
-    rootHovering: 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),_0.04)]',
+    rootDragging: 'border-[var(--app-primary)] bg-[rgba(var(--app-primary-rgb),_0.04)]',
+    rootHovering: 'border-[var(--app-primary)] bg-[rgba(var(--app-primary-rgb),_0.04)]',
     rootHasPhoto: 'border-solid cursor-default',
-    placeholder: 'h-full flex flex-col items-center justify-center gap-2 py-9 px-5 text-[var(--text-sub)] text-center',
+    placeholder: 'h-full flex flex-col items-center justify-center gap-2 py-9 px-5 text-[var(--app-muted)] text-center',
     placeholderText: 'text-sm font-medium',
-    placeholderAccent: 'text-[var(--accent)]',
+    placeholderAccent: 'text-[var(--app-primary)]',
     placeholderSmall: 'text-xs opacity-70',
-    preview: 'relative h-full bg-[var(--surface-alt)] overflow-hidden',
+    preview: 'relative h-full bg-[var(--app-surface-alt)] overflow-hidden',
     previewSquare: 'rounded-full',
-    previewBanner: 'rounded-[calc(var(--radius)-2px)]',
+    previewBanner: 'rounded-[calc(var(--app-radius)-2px)]',
     previewImg: 'w-full h-full object-cover block',
     removeBtn:
       'absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/60 text-white text-base flex items-center justify-center opacity-0 transition-opacity duration-[180ms] hover:opacity-100',
@@ -125,7 +125,7 @@ function onDrop(e: DragEvent) {
 
     <div v-else :class="placeholder()">
       <template v-if="props.uploading">
-        <span :class="spinner() + ' border-(--accent)/30 border-t-(--accent)'" />
+        <span :class="spinner() + ' border-(--app-primary)/30 border-t-(--app-primary)'" />
         <p :class="placeholderText()">Загружаем…</p>
       </template>
       <template v-else>

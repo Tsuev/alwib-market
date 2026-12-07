@@ -14,6 +14,7 @@
   --app-muted: #667085;
   --app-faint: #98a2b3;
   --app-primary: #2f855a;
+  --app-primary-rgb: 47, 133, 90;
   --app-primary-hover: #276749;
   --app-primary-soft: #ecfdf3;
   --app-primary-ink: #276749;
@@ -24,6 +25,7 @@
   --app-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 32px -16px rgba(16, 24, 40, 0.18);
   --app-shadow-lg: 0 24px 60px -24px rgba(16, 24, 40, 0.28);
   --app-grid: rgba(47, 133, 90, 0.07);
+  --app-radius: 12px;
 }
 
 html[data-app-theme='dark'] {
@@ -35,6 +37,7 @@ html[data-app-theme='dark'] {
   --app-muted: #9db0a8;
   --app-faint: #74887f;
   --app-primary: #48a878;
+  --app-primary-rgb: 72, 168, 120;
   --app-primary-hover: #5cba8a;
   --app-primary-soft: rgba(72, 168, 120, 0.14);
   --app-primary-ink: #86d9ae;

@@ -106,13 +106,13 @@ function slideTo(index: number) {
 .product-photo-gallery__image { display: block; width: 100%; height: 100%; object-fit: contain; }
 .product-photo-gallery--card :deep(.carousel__pagination) { position: absolute; z-index: 2; bottom: 7px; width: 100%; gap: 5px; }
 .product-photo-gallery--card :deep(.carousel__pagination-button) { width: 6px; height: 6px; padding: 0; border-radius: 999px; background: rgba(255,255,255,.58); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-.product-photo-gallery--card :deep(.carousel__pagination-button--active) { width: 18px; background: var(--accent); }
-.product-photo-gallery__gallery { display: flex; height: 100%; flex-direction: column; background: var(--surface-alt); }
+.product-photo-gallery--card :deep(.carousel__pagination-button--active) { width: 18px; background: var(--app-primary); }
+.product-photo-gallery__gallery { display: flex; height: 100%; flex-direction: column; background: var(--app-surface-alt); }
 .product-photo-gallery__gallery > :first-child { min-height: 0; flex: 1; }
 .product-photo-gallery__gallery > :first-child :deep(.carousel), .product-photo-gallery__gallery > :first-child :deep(.carousel__viewport), .product-photo-gallery__gallery > :first-child :deep(.carousel__track), .product-photo-gallery__gallery > :first-child :deep(.carousel__slide) { height: 100%; }
-.product-photo-gallery__thumbnails { flex: 0 0 68px; padding: 8px 28px; background: var(--surface); }
-.product-photo-gallery__thumb { display: block; width: 100%; height: 52px; overflow: hidden; border: 2px solid transparent; border-radius: calc(var(--radius) - 2px); opacity: .65; transition: opacity .18s, border-color .18s; }
-.product-photo-gallery__thumb--active { border-color: var(--accent); opacity: 1; }
+.product-photo-gallery__thumbnails { flex: 0 0 68px; padding: 8px 28px; background: var(--app-surface); }
+.product-photo-gallery__thumb { display: block; width: 100%; height: 52px; overflow: hidden; border: 2px solid transparent; border-radius: calc(var(--app-radius) - 2px); opacity: .65; transition: opacity .18s, border-color .18s; }
+.product-photo-gallery__thumb--active { border-color: var(--app-primary); opacity: 1; }
 .product-photo-gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
-.product-photo-gallery__thumbnails :deep(.carousel__prev), .product-photo-gallery__thumbnails :deep(.carousel__next) { width: 24px; color: var(--text-sub); }
+.product-photo-gallery__thumbnails :deep(.carousel__prev), .product-photo-gallery__thumbnails :deep(.carousel__next) { width: 24px; color: var(--app-muted); }
 </style>

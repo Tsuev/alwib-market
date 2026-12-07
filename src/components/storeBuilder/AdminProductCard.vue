@@ -20,24 +20,24 @@ const viewsFormatter = new Intl.NumberFormat('ru-RU')
 
 const styles = tv({
   slots: {
-    root: 'flex items-center gap-3.5 p-3 border border-[var(--border-color)] rounded-[var(--radius)] bg-[var(--surface)] transition-[box-shadow,background,border-color,opacity,transform] duration-200 stagger-in hover:shadow-[0_2px_10px_rgba(0,0,0,0.08)]',
+    root: 'flex items-center gap-3.5 p-3 border border-[var(--app-border)] rounded-[var(--app-radius)] bg-[var(--app-surface)] transition-[box-shadow,background,border-color,opacity,transform] duration-200 stagger-in hover:shadow-[0_2px_10px_rgba(0,0,0,0.08)]',
     rootLeaving: 'opacity-0 scale-[0.96]',
-    rootLocked: 'relative overflow-hidden bg-[var(--surface-alt)]',
-    thumb: 'w-14 h-14 rounded-[calc(var(--radius)-2px)] overflow-hidden shrink-0',
+    rootLocked: 'relative overflow-hidden bg-[var(--app-surface-alt)]',
+    thumb: 'w-14 h-14 rounded-[calc(var(--app-radius)-2px)] overflow-hidden shrink-0',
     thumbImg: 'w-full h-full object-cover',
     thumbLocked: 'opacity-45 blur-[1px]',
     body: 'flex-1 min-w-0',
     bodyLocked: 'opacity-55',
     head: 'flex items-start gap-2',
-    name: 'text-sm font-semibold text-[var(--text)] truncate',
-    views: 'inline-flex items-center gap-1 text-[11px] text-[var(--text-sub)] whitespace-nowrap shrink-0',
+    name: 'text-sm font-semibold text-[var(--app-text)] truncate',
+    views: 'inline-flex items-center gap-1 text-[11px] text-[var(--app-muted)] whitespace-nowrap shrink-0',
     priceRow: 'flex items-center gap-2 mt-0.5',
-    priceMain: 'font-bold text-[var(--text)] text-sm',
-    priceStrike: 'text-xs text-[var(--text-sub)] line-through',
+    priceMain: 'font-bold text-[var(--app-text)] text-sm',
+    priceStrike: 'text-xs text-[var(--app-muted)] line-through',
     pricePct:
       'text-[11px] font-bold text-white bg-[#E85D47] px-1.5 py-[1px] rounded',
     tagsRow: 'flex gap-1 flex-wrap mt-1',
-    tag: 'inline-flex px-[7px] py-[2px] bg-[rgba(var(--accent-rgb),_0.1)] text-[var(--accent)] rounded-full text-[11px] font-medium',
+    tag: 'inline-flex px-[7px] py-[2px] bg-[rgba(var(--app-primary-rgb),_0.1)] text-[var(--app-primary)] rounded-full text-[11px] font-medium',
     actions: 'flex gap-1 shrink-0',
     lockOverlay:
       'absolute inset-0 flex items-center justify-center bg-[rgba(10,10,10,0.36)] backdrop-blur-[2px]',
@@ -124,7 +124,7 @@ function handleDelete() {
         :pt="{
           root: {
             class:
-              'w-[30px] h-[30px] flex items-center justify-center rounded-md text-[var(--text-sub)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-[background,color] duration-[180ms]',
+              'w-[30px] h-[30px] flex items-center justify-center rounded-md text-[var(--app-muted)] hover:bg-[var(--app-surface-alt)] hover:text-[var(--app-text)] transition-[background,color] duration-[180ms]',
           },
         }"
         @click="emit('duplicate', product)"
@@ -143,7 +143,7 @@ function handleDelete() {
         :pt="{
           root: {
             class:
-              'w-[30px] h-[30px] flex items-center justify-center rounded-md text-[var(--text-sub)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-[background,color] duration-[180ms]',
+              'w-[30px] h-[30px] flex items-center justify-center rounded-md text-[var(--app-muted)] hover:bg-[var(--app-surface-alt)] hover:text-[var(--app-text)] transition-[background,color] duration-[180ms]',
           },
         }"
         @click="emit('edit', product)"
@@ -162,7 +162,7 @@ function handleDelete() {
         :pt="{
           root: {
             class:
-              'w-[30px] h-[30px] flex items-center justify-center rounded-md text-[var(--text-sub)] hover:bg-[rgba(232,93,71,_0.15)] hover:text-[#E85D47] transition-[background,color] duration-[180ms]',
+              'w-[30px] h-[30px] flex items-center justify-center rounded-md text-[var(--app-muted)] hover:bg-[rgba(232,93,71,_0.15)] hover:text-[#E85D47] transition-[background,color] duration-[180ms]',
           },
         }"
         @click="handleDelete"

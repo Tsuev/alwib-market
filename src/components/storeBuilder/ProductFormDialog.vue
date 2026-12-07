@@ -66,45 +66,45 @@ const suggestedTags = computed(() => {
 const styles = tv({
   slots: {
     overlay: 'bg-black/50 p-2 sm:p-4 items-start sm:items-center',
-    box: 'bg-[var(--surface)] rounded-[calc(var(--radius)+4px)] max-sm:rounded-[var(--radius)] w-full max-w-[680px] max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] flex flex-col overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.2)] transition-[background] duration-300',
+    box: '!bg-[var(--app-surface)] rounded-[calc(var(--app-radius)+4px)] max-sm:rounded-[var(--app-radius)] w-full max-w-[680px] max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] flex flex-col overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.2)] transition-[background] duration-300',
     header: 'flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-0 shrink-0',
-    headerTitle: 'text-[17px] font-bold text-[var(--text)]',
-    closeBtn: 'w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-sub)] hover:bg-[var(--surface-alt)] transition-colors duration-[180ms]',
+    headerTitle: 'text-[17px] font-bold !text-[var(--app-text)]',
+    closeBtn: 'w-8 h-8 flex items-center justify-center rounded-lg text-[var(--app-muted)] hover:bg-[var(--app-surface-alt)] transition-colors duration-[180ms]',
     content: 'flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5',
     cols: 'grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-4 sm:gap-6',
-    photoZone: 'relative rounded-[var(--radius)] overflow-hidden border border-[var(--border-color)] transition-[border-color] duration-300',
+    photoZone: 'relative rounded-[var(--app-radius)] overflow-hidden border border-[var(--app-border)] transition-[border-color] duration-300',
     photoImg: 'w-full aspect-square object-cover',
-    photoBtn: 'flex items-center justify-center gap-1.5 w-full py-[9px] text-xs font-semibold text-[var(--text-sub)] bg-[var(--surface-alt)] border-t border-[var(--border-color)] cursor-pointer transition-[background,color] duration-[180ms] hover:bg-[rgba(var(--accent-rgb),_0.08)] hover:text-[var(--accent)]',
+    photoBtn: 'flex items-center justify-center gap-1.5 w-full py-[9px] text-xs font-semibold text-[var(--app-muted)] bg-[var(--app-surface-alt)] border-t border-[var(--app-border)] cursor-pointer transition-[background,color] duration-[180ms] hover:bg-[rgba(var(--app-primary-rgb),_0.08)] hover:text-[var(--app-primary)]',
     photoBtnDisabled: 'opacity-50 pointer-events-none',
     photoList: 'flex items-center gap-2 p-2.5 overflow-x-auto',
-    photoSlot: 'group relative w-[76px] h-[76px] shrink-0 rounded-[calc(var(--radius)-3px)] overflow-hidden border border-[var(--border-color)] bg-[var(--surface-alt)] cursor-grab active:cursor-grabbing',
-    mainPhoto: 'group relative mb-2 rounded-[var(--radius)] overflow-hidden border border-[var(--border-color)] bg-[var(--surface-alt)] aspect-square cursor-grab active:cursor-grabbing',
-    photoSlotEmpty: 'w-[76px] h-[76px] shrink-0 flex flex-col items-center justify-center gap-1 rounded-[calc(var(--radius)-3px)] border border-dashed border-[var(--border-color)] text-[11px] text-[var(--text-sub)] cursor-pointer hover:text-[var(--accent)] hover:border-[var(--accent)] transition-[color,border-color] duration-180',
+    photoSlot: 'group relative w-[76px] h-[76px] shrink-0 rounded-[calc(var(--app-radius)-3px)] overflow-hidden border border-[var(--app-border)] bg-[var(--app-surface-alt)] cursor-grab active:cursor-grabbing',
+    mainPhoto: 'group relative mb-2 rounded-[var(--app-radius)] overflow-hidden border border-[var(--app-border)] bg-[var(--app-surface-alt)] aspect-square cursor-grab active:cursor-grabbing',
+    photoSlotEmpty: 'w-[76px] h-[76px] shrink-0 flex flex-col items-center justify-center gap-1 rounded-[calc(var(--app-radius)-3px)] border border-dashed border-[var(--app-border)] text-[11px] text-[var(--app-muted)] cursor-pointer hover:text-[var(--app-primary)] hover:border-[var(--app-primary)] transition-[color,border-color] duration-180',
     photoNumber: 'absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 bg-black/55 rounded text-[10px] font-semibold text-white',
     photoRemove: 'absolute top-1 right-1 z-10 w-5 h-5 hidden group-hover:flex items-center justify-center rounded-full bg-black/55 text-white hover:bg-[#E85D47] transition-colors',
     photoReplace: 'absolute inset-x-0 bottom-0 z-10 hidden group-hover:flex justify-center py-1.5 bg-black/55 text-[10px] font-medium text-white cursor-pointer',
-    photoEmpty: 'min-h-[176px] flex flex-col items-center justify-center gap-2.5 p-6 text-center text-[var(--text-sub)] cursor-pointer hover:bg-[rgba(var(--accent-rgb),_0.04)] hover:text-[var(--accent)] transition-[background,color] duration-180',
+    photoEmpty: 'min-h-[176px] flex flex-col items-center justify-center gap-2.5 p-6 text-center text-[var(--app-muted)] cursor-pointer hover:bg-[rgba(var(--app-primary-rgb),_0.04)] hover:text-[var(--app-primary)] transition-[background,color] duration-180',
     formCol: 'flex flex-col',
-    label: 'block text-[13px] sm:text-[14px] font-extrabold text-[var(--text)] uppercase tracking-[.08em] mb-2.5',
-    req: 'text-[var(--accent)]',
-    input: 'w-full px-3.5 py-2.5 border border-[var(--border-color)] rounded-[var(--radius)] text-sm text-[var(--text)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-[180ms] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(var(--accent-rgb),_0.12)] outline-none',
+    label: 'block text-[13px] sm:text-[14px] font-extrabold !text-[var(--app-text)] uppercase tracking-[.08em] mb-2.5',
+    req: 'text-[var(--app-primary)]',
+    input: 'w-full px-3.5 py-2.5 border border-[var(--app-border)] rounded-[var(--app-radius)] text-sm !text-[var(--app-text)] !bg-[var(--app-surface)] transition-[border-color,box-shadow] duration-[180ms] focus:border-[var(--app-primary)] focus:shadow-[0_0_0_3px_rgba(var(--app-primary-rgb),_0.12)] outline-none',
     inputInvalid: 'border-[#E85D47]',
     formGroup: 'mb-5',
     formRow2: 'grid grid-cols-1 sm:grid-cols-2 gap-4',
     fieldError: 'text-xs text-[#E85D47] mt-1 fade-in',
-    fieldHint: 'text-xs text-[var(--text-sub)] mt-1',
+    fieldHint: 'text-xs text-[var(--app-muted)] mt-1',
     suggestedTagsWrap: 'mb-2.5',
     suggestedTagsHeader: 'flex items-center justify-between gap-2 mb-1.5',
-    suggestedTagsTitle: 'text-[11px] font-semibold uppercase tracking-[.08em] text-[var(--text-sub)]',
-    suggestedTagsCount: 'text-[11px] text-[var(--text-sub)]',
+    suggestedTagsTitle: 'text-[11px] font-semibold uppercase tracking-[.08em] text-[var(--app-muted)]',
+    suggestedTagsCount: 'text-[11px] text-[var(--app-muted)]',
     suggestedTags: 'flex flex-wrap gap-1.5 max-h-[88px] overflow-y-auto pr-1',
-    suggestedTag: 'inline-flex items-center px-2.5 py-[5px] bg-[var(--surface-alt)] text-[var(--text-sub)] rounded-full text-xs font-medium border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-[180ms]',
+    suggestedTag: 'inline-flex items-center px-2.5 py-[5px] bg-[var(--app-surface-alt)] text-[var(--app-muted)] rounded-full text-xs font-medium border border-[var(--app-border)] hover:border-[var(--app-primary)] hover:text-[var(--app-primary)] transition-colors duration-[180ms]',
     priceWrap: 'relative',
     discountBadge: 'absolute right-2.5 top-1/2 -translate-y-1/2 bg-[#E85D47] text-white text-[11px] font-bold px-[7px] py-[3px] rounded-full whitespace-nowrap fade-in pointer-events-none',
-    saveErrBox: 'mx-4 sm:mx-6 mb-0 mt-3 px-3 py-2.5 bg-[rgba(232,93,71,0.08)] border border-[#E85D47]/30 rounded-[var(--radius)] text-xs text-[#E85D47]',
-    footer: 'flex justify-end items-center gap-2.5 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--border-color)] shrink-0 transition-[border-color] duration-300',
-    cancelBtn: 'px-4 py-2.5 text-sm font-medium text-[var(--text-sub)] rounded-[var(--btn-radius)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-[background,color] duration-[180ms]',
-    saveBtn: 'inline-flex items-center justify-center gap-2 px-[22px] py-2.5 bg-[var(--accent)] text-white rounded-[var(--btn-radius)] text-sm font-semibold hover:opacity-85 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity,transform] duration-[180ms]',
+    saveErrBox: 'mx-4 sm:mx-6 mb-0 mt-3 px-3 py-2.5 bg-[rgba(232,93,71,0.08)] border border-[#E85D47]/30 rounded-[var(--app-radius)] text-xs text-[#E85D47]',
+    footer: 'flex justify-end items-center gap-2.5 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--app-border)] shrink-0 transition-[border-color] duration-300',
+    cancelBtn: 'px-4 py-2.5 text-sm font-medium text-[var(--app-muted)] rounded-[var(--app-radius)] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)] transition-[background,color] duration-[180ms]',
+    saveBtn: 'inline-flex items-center justify-center gap-2 px-[22px] py-2.5 bg-[var(--app-primary)] text-[var(--app-primary-contrast)] rounded-[var(--app-radius)] text-sm font-semibold hover:opacity-85 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity,transform] duration-[180ms]',
     spinner: 'w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block',
   },
 })
@@ -290,7 +290,7 @@ async function handlePhotoUpload(e: Event, replaceIndex?: number) {
           <div :class="s.photoZone()" data-tour="product-photo">
             <label v-if="!photoItems.length" :class="[s.photoEmpty(), (photoUploading || photoPreparing) && s.photoBtnDisabled()]">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" /></svg>
-              <strong class="text-sm text-[var(--text)]">Добавить фотографии</strong>
+              <strong class="text-sm !text-[var(--app-text)]">Добавить фотографии</strong>
               <span class="text-xs">До 3 фото · первое станет главным</span>
               <input type="file" multiple accept="image/*,.heic,.heif" class="hidden" :disabled="photoUploading || photoPreparing" @change="handlePhotoUpload" />
             </label>
@@ -321,7 +321,7 @@ async function handlePhotoUpload(e: Event, replaceIndex?: number) {
               <span class="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             </div>
           </div>
-          <p v-if="photoItems.length > 1" class="mt-2 text-xs text-[var(--text-sub)]">Перетащите фото, чтобы выбрать главное.</p>
+          <p v-if="photoItems.length > 1" class="mt-2 text-xs text-[var(--app-muted)]">Перетащите фото, чтобы выбрать главное.</p>
         </div>
 
         <!-- Form column -->
@@ -383,7 +383,7 @@ async function handlePhotoUpload(e: Event, replaceIndex?: number) {
                       class:
                         s.input() +
                         ' pr-14' +
-                        (form.salePrice ? ' text-[var(--accent)]' : '') +
+                        (form.salePrice ? ' text-[var(--app-primary)]' : '') +
                         (errors.salePrice ? ' ' + s.inputInvalid() : ''),
                       onInput: () => (errors.salePrice = ''),
                     },
@@ -423,14 +423,14 @@ async function handlePhotoUpload(e: Event, replaceIndex?: number) {
 
                 inputText: {
                   class:
-                    'flex-1 min-w-[80px] border-none outline-none text-[13px] font-[inherit] bg-transparent text-[var(--text)] placeholder:text-[var(--text-sub)]',
+                    'flex-1 min-w-[80px] border-none outline-none text-[13px] font-[inherit] bg-transparent !text-[var(--app-text)] placeholder:text-[var(--app-muted)]',
                 },
                 chip: {
                   class:
-                    'inline-flex items-center gap-1.5 px-2.5 py-[3px] bg-[rgba(var(--accent-rgb),_0.1)] text-[var(--accent)] rounded-full text-xs font-medium',
+                    'inline-flex items-center gap-1.5 px-2.5 py-[3px] bg-[rgba(var(--app-primary-rgb),_0.1)] text-[var(--app-primary)] rounded-full text-xs font-medium',
                 },
                 chipIcon: {
-                  class: 'w-4 h-4 rounded-full text-[var(--accent)] opacity-70 hover:opacity-100',
+                  class: 'w-4 h-4 rounded-full text-[var(--app-primary)] opacity-70 hover:opacity-100',
                 },
               }"
             />

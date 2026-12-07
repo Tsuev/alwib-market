@@ -8,6 +8,7 @@ import InputText from 'primevue/inputtext'
 import InputMask from 'primevue/inputmask'
 import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import { GUEST_STORE_KEY, useStoreBuilderStore } from '@/stores/storeBuilder'
 import { THEMES } from '@/constants/constants'
 import { uploadPhoto } from '@/composables/useStorageUpload'
@@ -62,94 +63,94 @@ const lockedProductIds = computed(
 
 const styles = tv({
   slots: {
-    wrap: 'h-screen flex flex-col bg-[var(--bg)] transition-[background] duration-300',
+    wrap: 'h-screen flex flex-col bg-[var(--app-bg)] transition-[background] duration-300',
     topbar:
-      'bg-[var(--surface)] border-b border-[var(--border-color)] relative z-10 shrink-0 transition-[background,border-color] duration-300',
+      '!bg-[var(--app-surface)] border-b border-[var(--app-border)] relative z-10 shrink-0 transition-[background,border-color] duration-300',
     topbarInner:
       'max-w-[900px] mx-auto px-4 sm:px-8 py-3 sm:py-0 min-h-14 flex flex-col items-center sm:flex-row sm:items-center justify-between gap-3 sm:gap-4',
     brand:
-      'flex items-center justify-center gap-2.5 font-bold text-[15px] text-[var(--text)] shrink min-w-0 text-center',
+      'flex items-center justify-center gap-2.5 font-bold text-[15px] !text-[var(--app-text)] shrink min-w-0 text-center',
     topbarActions: 'flex items-center flex-wrap justify-center sm:justify-end gap-2 min-w-0',
     userBadge:
-      'inline-flex items-center px-3 py-1.5 rounded-[var(--btn-radius)] text-xs font-semibold text-[var(--text)] bg-[var(--surface-alt)] border border-[var(--border-color)] max-w-[140px] sm:max-w-[220px] truncate transition-[background,border-color] duration-300',
+      'inline-flex items-center px-3 py-1.5 rounded-[var(--app-radius)] text-xs font-semibold !text-[var(--app-text)] bg-[var(--app-surface-alt)] border border-[var(--app-border)] max-w-[140px] sm:max-w-[220px] truncate transition-[background,border-color] duration-300',
     supportLink:
-      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--btn-radius)] text-xs font-semibold text-[var(--text-sub)] hover:text-[var(--accent)] hover:bg-[var(--surface-alt)] transition-[color,background] duration-[180ms]',
+      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--app-radius)] text-xs font-semibold text-[var(--app-muted)] hover:text-[var(--app-primary)] hover:bg-[var(--app-surface-alt)] transition-[color,background] duration-[180ms]',
     guideBtn:
-      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--btn-radius)] text-xs font-semibold text-[var(--text-sub)] hover:text-[var(--text)] hover:bg-[var(--surface-alt)] transition-[color,background] duration-[180ms] border-0 bg-transparent cursor-pointer',
+      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--app-radius)] text-xs font-semibold text-[var(--app-muted)] hover:!text-[var(--app-text)] hover:bg-[var(--app-surface-alt)] transition-[color,background] duration-[180ms] border-0 bg-transparent cursor-pointer',
     logoutBtn:
-      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--btn-radius)] text-xs font-semibold text-[var(--text-sub)] hover:text-[#E85D47] hover:bg-[#E85D4712] transition-[color,background] duration-[180ms] border-0 bg-transparent cursor-pointer',
+      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--app-radius)] text-xs font-semibold text-[var(--app-muted)] hover:text-[#E85D47] hover:bg-[#E85D4712] transition-[color,background] duration-[180ms] border-0 bg-transparent cursor-pointer',
     themeTabs:
-      'flex gap-[3px] bg-[var(--surface-alt)] rounded-[10px] p-[3px] overflow-x-auto transition-[background] duration-300',
+      'flex gap-[3px] bg-[var(--app-surface-alt)] rounded-[10px] p-[3px] overflow-x-auto transition-[background] duration-300',
     themeTab:
       'flex items-center gap-1.5 px-[11px] py-[5px] rounded-[7px] text-xs font-medium transition-all duration-[180ms] whitespace-nowrap shrink-0 cursor-pointer border-0',
     themeDot: 'w-2 h-2 rounded-full shrink-0',
     loadingWrap: 'flex-1 flex items-center justify-center',
     loadingSpinner:
-      'w-8 h-8 border-[3px] border-[rgba(var(--accent-rgb),_0.2)] border-t-[var(--accent)] rounded-full animate-spin',
+      'w-8 h-8 border-[3px] border-[rgba(var(--app-primary-rgb),_0.2)] border-t-[var(--app-primary)] rounded-full animate-spin',
     scrollArea: 'flex-1 overflow-y-auto',
     contentInner: 'max-w-[900px] mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-[132px] sm:pb-[120px]',
     section: 'mb-10',
-    sectionTitle: 'text-lg font-bold text-[var(--text)]',
+    sectionTitle: 'text-lg font-bold !text-[var(--app-text)]',
     sectionHeader: 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5',
     statsChip:
-      'inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border-color)] bg-[var(--surface)] text-[12px] text-[var(--text-sub)]',
-    statsValue: 'font-bold text-[var(--text)]',
+      'inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--app-border)] !bg-[var(--app-surface)] text-[12px] text-[var(--app-muted)]',
+    statsValue: 'font-bold !text-[var(--app-text)]',
     countBadge:
-      'inline-flex items-center justify-center min-w-5 h-5 px-1.5 bg-[rgba(var(--accent-rgb),_0.12)] text-[var(--accent)] rounded-full text-[11px] font-bold ml-2',
+      'inline-flex items-center justify-center min-w-5 h-5 px-1.5 bg-[rgba(var(--app-primary-rgb),_0.12)] text-[var(--app-primary)] rounded-full text-[11px] font-bold ml-2',
     formGroup: 'mb-5',
     storeLogo: 'flex justify-center',
     label:
-      'block text-[13px] sm:text-[14px] font-extrabold text-[var(--text)] uppercase tracking-[.08em] mb-2.5',
+      'block text-[13px] sm:text-[14px] font-extrabold !text-[var(--app-text)] uppercase tracking-[.08em] mb-2.5',
     input:
-      'w-full px-3.5 py-2.5 border border-[var(--border-color)] rounded-[var(--radius)] text-base text-[var(--text)] bg-[var(--surface)] transition-[border-color,box-shadow,background,color] duration-[180ms] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(var(--accent-rgb),_0.12)] outline-none',
+      'w-full px-3.5 py-2.5 border border-[var(--app-border)] rounded-[var(--app-radius)] text-base !text-[var(--app-text)] !bg-[var(--app-surface)] transition-[border-color,box-shadow,background,color] duration-[180ms] focus:border-[var(--app-primary)] focus:shadow-[0_0_0_3px_rgba(var(--app-primary-rgb),_0.12)] outline-none',
     inputInvalid: 'border-[#E85D47]',
     inputMeta: 'flex justify-between items-center min-h-5 mt-1',
-    charCount: 'text-[11px] text-[var(--text-sub)] ml-auto',
+    charCount: 'text-[11px] text-[var(--app-muted)] ml-auto',
     fieldError: 'text-xs text-[#E85D47] fade-in',
     fieldHint: 'text-xs mt-1',
     fieldHintGreen: 'text-[#5b8c5a]',
     fieldHintError: 'text-[#e85d47]',
     domainWrap:
-      'flex items-center border border-[var(--border-color)] rounded-[var(--radius)] overflow-hidden transition-[border-color,box-shadow] duration-[180ms]',
+      'flex items-center border border-[var(--app-border)] rounded-[var(--app-radius)] overflow-hidden transition-[border-color,box-shadow] duration-[180ms]',
     domainWrapFocus:
-      'border-[var(--accent)] shadow-[0_0_0_3px_rgba(var(--accent-rgb),_0.12)]',
+      'border-[var(--app-primary)] shadow-[0_0_0_3px_rgba(var(--app-primary-rgb),_0.12)]',
     domainPrefix:
-      'px-3 py-2.5 bg-[var(--surface-alt)] border-r border-[var(--border-color)] text-[13px] text-[var(--text-sub)] whitespace-nowrap font-medium transition-[background,border-color] duration-300',
+      'px-3 py-2.5 bg-[var(--app-surface-alt)] border-r border-[var(--app-border)] text-[13px] text-[var(--app-muted)] whitespace-nowrap font-medium transition-[background,border-color] duration-300',
     domainInput:
-      'flex-1 px-3 py-2.5 text-sm text-[var(--text)] bg-transparent border-none outline-none',
+      'flex-1 px-3 py-2.5 text-sm !text-[var(--app-text)] bg-transparent border-none outline-none',
     domainStatusSlot: 'px-3 flex items-center',
     statusOk: 'text-[#5b8c5a] text-[15px] font-bold',
     statusErr: 'text-[#e85d47] text-[15px] font-bold',
     spinner:
-      'w-3.5 h-3.5 border-2 border-[rgba(var(--accent-rgb),_0.2)] border-t-[var(--accent)] rounded-full animate-spin inline-block',
+      'w-3.5 h-3.5 border-2 border-[rgba(var(--app-primary-rgb),_0.2)] border-t-[var(--app-primary)] rounded-full animate-spin inline-block',
     addBtn:
-      'inline-flex items-center justify-center gap-[7px] px-4 py-2 border-[1.5px] border-[var(--accent)] text-[var(--accent)] rounded-[var(--btn-radius)] text-[13px] font-semibold transition-[background] duration-[180ms] hover:bg-[rgba(var(--accent-rgb),_0.07)] w-full sm:w-auto',
+      'inline-flex items-center justify-center gap-[7px] px-4 py-2 border-[1.5px] border-[var(--app-primary)] text-[var(--app-primary)] rounded-[var(--app-radius)] text-[13px] font-semibold transition-[background] duration-[180ms] hover:bg-[rgba(var(--app-primary-rgb),_0.07)] w-full sm:w-auto',
     secondaryActionBtn:
-      'inline-flex items-center justify-center gap-[7px] px-4 py-2 border border-[var(--border-color)] text-[var(--text-sub)] rounded-[var(--btn-radius)] text-[13px] font-semibold transition-[background,color,border-color] duration-[180ms] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] w-full sm:w-auto',
+      'inline-flex items-center justify-center gap-[7px] px-4 py-2 border border-[var(--app-border)] text-[var(--app-muted)] rounded-[var(--app-radius)] text-[13px] font-semibold transition-[background,color,border-color] duration-[180ms] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)] w-full sm:w-auto',
     emptyProducts:
-      'flex flex-col items-center justify-center gap-2.5 py-12 px-5 text-[var(--text-sub)] text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius)] fade-in',
+      'flex flex-col items-center justify-center gap-2.5 py-12 px-5 text-[var(--app-muted)] text-center border border-dashed border-[var(--app-border)] rounded-[var(--app-radius)] fade-in',
     emptyText: 'text-[15px] font-medium',
     productList: 'flex flex-col gap-2',
     footer:
-      'shrink-0 border-t border-[var(--border-color)] bg-[var(--surface)] px-4 sm:px-8 py-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 transition-[background,border-color] duration-300',
+      'shrink-0 border-t border-[var(--app-border)] !bg-[var(--app-surface)] px-4 sm:px-8 py-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 transition-[background,border-color] duration-300',
     previewBtn:
-      'inline-flex items-center justify-center gap-[7px] px-4 py-2.5 text-sm font-medium text-[var(--text-sub)] rounded-[var(--btn-radius)] hover:text-[var(--text)] hover:bg-[var(--surface-alt)] transition-[color,background] duration-[180ms] border-0 bg-transparent cursor-pointer w-full sm:w-auto',
+      'inline-flex items-center justify-center gap-[7px] px-4 py-2.5 text-sm font-medium text-[var(--app-muted)] rounded-[var(--app-radius)] hover:!text-[var(--app-text)] hover:bg-[var(--app-surface-alt)] transition-[color,background] duration-[180ms] border-0 bg-transparent cursor-pointer w-full sm:w-auto',
     publishBtn:
-      'inline-flex items-center justify-center gap-2 px-[22px] py-2.5 bg-[var(--accent)] text-white rounded-[var(--btn-radius)] text-sm font-semibold hover:opacity-85 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity,transform,box-shadow] duration-[180ms] border-0 cursor-pointer w-full sm:w-auto',
+      'inline-flex items-center justify-center gap-2 px-[22px] py-2.5 bg-[var(--app-primary)] text-[var(--app-primary-contrast)] rounded-[var(--app-radius)] text-sm font-semibold hover:opacity-85 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity,transform,box-shadow] duration-[180ms] border-0 cursor-pointer w-full sm:w-auto',
     publishBtnGlow:
-      'shadow-[0_0_0_3px_rgba(var(--accent-rgb),_0.2),0_0_20px_rgba(var(--accent-rgb),_0.45),0_10px_28px_rgba(var(--accent-rgb),_0.3)] animate-[publishPulse_1.8s_ease-in-out_infinite]',
+      'shadow-[0_0_0_3px_rgba(var(--app-primary-rgb),_0.2),0_0_20px_rgba(var(--app-primary-rgb),_0.45),0_10px_28px_rgba(var(--app-primary-rgb),_0.3)] animate-[publishPulse_1.8s_ease-in-out_infinite]',
     publishSpinner:
-      'w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block',
+      'w-3.5 h-3.5 border-2 border-[var(--app-primary-contrast)]/30 border-t-[var(--app-primary-contrast)] rounded-full animate-spin inline-block',
     copyBtn:
-      'px-2.5 flex items-center self-stretch border-l border-[var(--border-color)] text-[var(--text-sub)] transition-[color,background] duration-[180ms] hover:bg-[var(--surface-alt)] hover:text-[var(--text)]',
+      'px-2.5 flex items-center self-stretch border-l border-[var(--app-border)] text-[var(--app-muted)] transition-[color,background] duration-[180ms] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)]',
     copyBtnDone: 'text-[#5b8c5a]',
     planBadge:
       'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border cursor-pointer transition-colors duration-150',
     planBadgeFree:
-      'border-[var(--border-color)] text-[var(--text-sub)] bg-transparent hover:border-[var(--accent)] hover:text-[var(--accent)]',
+      'border-[var(--app-border)] text-[var(--app-muted)] bg-transparent hover:border-[var(--app-primary)] hover:text-[var(--app-primary)]',
     planBadgePro:
-      'border-[var(--accent)] text-[var(--accent)] bg-[rgba(var(--accent-rgb),_0.08)] hover:bg-[rgba(var(--accent-rgb),_0.14)]',
-    lockedHint: 'text-[11px] text-[var(--text-sub)] mt-1.5 flex items-center gap-1',
+      'border-[var(--app-primary)] text-[var(--app-primary)] bg-[rgba(var(--app-primary-rgb),_0.08)] hover:bg-[rgba(var(--app-primary-rgb),_0.14)]',
+    lockedHint: 'text-[11px] text-[var(--app-muted)] mt-1.5 flex items-center gap-1',
   },
 })
 
@@ -547,6 +548,7 @@ async function handleSignOut() {
             </svg>
             Инструкция
           </button>
+          <ThemeToggle size="sm" />
           <button
             :class="[s.planBadge(), store.isPro ? s.planBadgePro() : s.planBadgeFree()]"
             @click="showPlanDialog = true"
@@ -598,8 +600,8 @@ async function handleSignOut() {
                 :class="[
                   s.themeTab(),
                   store.theme === theme.id
-                    ? 'bg-(--surface) text-(--accent) shadow-[0_1px_4px_rgba(0,0,0,0.1)]'
-                    : 'bg-transparent text-(--text-sub)',
+                    ? 'bg-(--app-surface) text-(--app-primary) shadow-[0_1px_4px_rgba(0,0,0,0.1)]'
+                    : 'bg-transparent text-(--app-muted)',
                   !store.isPro && !FREE_THEME_IDS.has(theme.id) && 'opacity-35 cursor-not-allowed',
                 ]"
                 @click="!store.isPro && !FREE_THEME_IDS.has(theme.id) ? (showPlanDialog = true) : store.setTheme(theme.id)"
@@ -611,7 +613,7 @@ async function handleSignOut() {
             <p v-if="!store.isPro" :class="s.lockedHint()">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               Pro-темы доступны на тарифе
-              <button class="underline cursor-pointer bg-transparent border-0 p-0 text-[11px] text-(--text-sub) hover:text-(--accent)" @click="showPlanDialog = true">Pro</button>
+              <button class="underline cursor-pointer bg-transparent border-0 p-0 text-[11px] text-(--app-muted) hover:text-(--app-primary)" @click="showPlanDialog = true">Pro</button>
             </p>
           </div>
 
@@ -781,7 +783,7 @@ async function handleSignOut() {
             <p v-if="!store.isPro" :class="s.lockedHint()">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               Доступно на тарифе
-              <button class="underline cursor-pointer bg-transparent border-0 p-0 text-[11px] text-(--text-sub) hover:text-(--accent)" @click="showPlanDialog = true">Pro</button>
+              <button class="underline cursor-pointer bg-transparent border-0 p-0 text-[11px] text-(--app-muted) hover:text-(--app-primary)" @click="showPlanDialog = true">Pro</button>
             </p>
             <div v-else-if="contactError" :class="s.fieldError() + ' fade-in'">{{ contactError }}</div>
           </div>
@@ -832,7 +834,7 @@ async function handleSignOut() {
               height="40"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="var(--text-sub)"
+              stroke="var(--app-muted)"
               stroke-width="1"
             >
               <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
@@ -920,12 +922,12 @@ async function handleSignOut() {
     header="Публикация магазина"
     :style="{ width: 'min(420px, calc(100vw - 2rem))' }"
   >
-    <p class="text-sm leading-6 text-(--text-sub)">
+    <p class="text-sm leading-6 text-(--app-muted)">
       Для публикации магазина нужно зарегистрироваться. Ваши данные сохранятся и будут применены после регистрации.
     </p>
     <template #footer>
       <button
-        class="px-4 py-2.5 text-sm font-semibold text-white bg-(--accent) rounded-(--btn-radius) border-0 cursor-pointer"
+        class="px-4 py-2.5 text-sm font-semibold text-(--app-primary-contrast) bg-(--app-primary) rounded-(--app-radius) border-0 cursor-pointer"
         @click="router.push({ name: 'auth', query: { mode: 'register' } })"
       >
         Перейти к регистрации
@@ -938,22 +940,22 @@ async function handleSignOut() {
 @keyframes publishPulse {
   0%, 100% {
     box-shadow:
-      0 0 0 3px rgba(var(--accent-rgb), 0.2),
-      0 0 20px rgba(var(--accent-rgb), 0.3),
-      0 10px 28px rgba(var(--accent-rgb), 0.2);
+      0 0 0 3px rgba(var(--app-primary-rgb), 0.2),
+      0 0 20px rgba(var(--app-primary-rgb), 0.3),
+      0 10px 28px rgba(var(--app-primary-rgb), 0.2);
   }
 
   50% {
     box-shadow:
-      0 0 0 5px rgba(var(--accent-rgb), 0.28),
-      0 0 30px rgba(var(--accent-rgb), 0.5),
-      0 14px 36px rgba(var(--accent-rgb), 0.3);
+      0 0 0 5px rgba(var(--app-primary-rgb), 0.28),
+      0 0 30px rgba(var(--app-primary-rgb), 0.5),
+      0 14px 36px rgba(var(--app-primary-rgb), 0.3);
   }
 }
 
 :deep(.tippy-box[data-theme~='publish-hint']) {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--app-text);
+  color: var(--app-bg);
   border-radius: 14px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
   font-size: 12px;
@@ -967,7 +969,7 @@ async function handleSignOut() {
 }
 
 :deep(.tippy-box[data-theme~='publish-hint'] .tippy-arrow) {
-  color: var(--text);
+  color: var(--app-text);
 }
 
 /* Hide scrollbar on theme tabs row */

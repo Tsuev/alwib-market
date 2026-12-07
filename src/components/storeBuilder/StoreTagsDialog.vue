@@ -44,40 +44,40 @@ const usageCountByTag = computed(() => {
 const styles = tv({
   slots: {
     overlay: 'bg-black/50 p-2 sm:p-4 items-start sm:items-center',
-    box: 'bg-[var(--surface)] rounded-[calc(var(--radius)+4px)] w-full max-w-[640px] max-h-[calc(100dvh-1rem)] sm:max-h-[88vh] flex flex-col overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.2)]',
+    box: '!bg-[var(--app-surface)] rounded-[calc(var(--app-radius)+4px)] w-full max-w-[640px] max-h-[calc(100dvh-1rem)] sm:max-h-[88vh] flex flex-col overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.2)]',
     header: 'flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-0 shrink-0',
     titleWrap: 'min-w-0',
-    title: 'text-[17px] font-bold text-[var(--text)]',
-    subtitle: 'mt-1 text-xs text-[var(--text-sub)]',
-    closeBtn: 'w-8 h-8 flex items-center justify-center rounded-lg text-[var(--text-sub)] hover:bg-[var(--surface-alt)] transition-colors duration-[180ms]',
+    title: 'text-[17px] font-bold !text-[var(--app-text)]',
+    subtitle: 'mt-1 text-xs text-[var(--app-muted)]',
+    closeBtn: 'w-8 h-8 flex items-center justify-center rounded-lg text-[var(--app-muted)] hover:bg-[var(--app-surface-alt)] transition-colors duration-[180ms]',
     content: 'flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5',
-    createCard: 'p-3 sm:p-4 rounded-[var(--radius)] border border-[var(--border-color)] bg-[var(--surface-alt)] mb-4',
+    createCard: 'p-3 sm:p-4 rounded-[var(--app-radius)] border border-[var(--app-border)] bg-[var(--app-surface-alt)] mb-4',
     createRow: 'flex flex-col sm:flex-row gap-2',
-    input: 'w-full px-3.5 py-2.5 border border-[var(--border-color)] rounded-[var(--radius)] text-sm text-[var(--text)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-[180ms] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(var(--accent-rgb),_0.12)] outline-none',
-    addBtn: 'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--accent)] text-white rounded-[var(--btn-radius)] text-sm font-semibold hover:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity] duration-[180ms] whitespace-nowrap',
-    helper: 'mt-2 text-xs text-[var(--text-sub)]',
+    input: 'w-full px-3.5 py-2.5 border border-[var(--app-border)] rounded-[var(--app-radius)] text-sm !text-[var(--app-text)] !bg-[var(--app-surface)] transition-[border-color,box-shadow] duration-[180ms] focus:border-[var(--app-primary)] focus:shadow-[0_0_0_3px_rgba(var(--app-primary-rgb),_0.12)] outline-none',
+    addBtn: 'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--app-primary)] text-[var(--app-primary-contrast)] rounded-[var(--app-radius)] text-sm font-semibold hover:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity] duration-[180ms] whitespace-nowrap',
+    helper: 'mt-2 text-xs text-[var(--app-muted)]',
     error: 'mt-2 text-xs text-[#E85D47]',
-    empty: 'py-10 px-4 text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius)] text-[var(--text-sub)]',
+    empty: 'py-10 px-4 text-center border border-dashed border-[var(--app-border)] rounded-[var(--app-radius)] text-[var(--app-muted)]',
     list: 'flex flex-col gap-2',
-    row: 'border border-[var(--border-color)] rounded-[var(--radius)] p-3 bg-[var(--surface)]',
+    row: 'border border-[var(--app-border)] rounded-[var(--app-radius)] p-3 !bg-[var(--app-surface)]',
     rowTop: 'flex items-start justify-between gap-3',
-    name: 'text-sm font-semibold text-[var(--text)] break-words',
-    meta: 'mt-1 text-xs text-[var(--text-sub)]',
+    name: 'text-sm font-semibold !text-[var(--app-text)] break-words',
+    meta: 'mt-1 text-xs text-[var(--app-muted)]',
     actions: 'flex items-center gap-1 shrink-0',
-    iconBtn: 'w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--text-sub)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-colors duration-[180ms]',
+    iconBtn: 'w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--app-muted)] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)] transition-colors duration-[180ms]',
     iconBtnDanger: 'hover:bg-[#E85D4712] hover:text-[#E85D47]',
     editWrap: 'flex flex-col sm:flex-row gap-2',
     editActions: 'flex items-center gap-2',
-    secondaryBtn: 'px-3.5 py-2 text-sm font-medium text-[var(--text-sub)] rounded-[var(--btn-radius)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-[background,color] duration-[180ms]',
-    saveBtn: 'px-3.5 py-2 text-sm font-semibold text-white bg-[var(--accent)] rounded-[var(--btn-radius)] hover:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity] duration-[180ms]',
-    footer: 'flex justify-end px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--border-color)]',
-    closeFooterBtn: 'px-4 py-2.5 text-sm font-medium text-[var(--text-sub)] rounded-[var(--btn-radius)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-[background,color] duration-[180ms]',
+    secondaryBtn: 'px-3.5 py-2 text-sm font-medium text-[var(--app-muted)] rounded-[var(--app-radius)] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)] transition-[background,color] duration-[180ms]',
+    saveBtn: 'px-3.5 py-2 text-sm font-semibold text-[var(--app-primary-contrast)] bg-[var(--app-primary)] rounded-[var(--app-radius)] hover:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed transition-[opacity] duration-[180ms]',
+    footer: 'flex justify-end px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--app-border)]',
+    closeFooterBtn: 'px-4 py-2.5 text-sm font-medium text-[var(--app-muted)] rounded-[var(--app-radius)] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)] transition-[background,color] duration-[180ms]',
     confirmIcon: 'w-11 h-11 rounded-full bg-[#E85D4714] text-[#E85D47] flex items-center justify-center mx-auto mb-3',
-    confirmTitle: 'text-[18px] font-bold text-[var(--text)] text-center',
-    confirmText: 'mt-2 text-sm leading-6 text-[var(--text-sub)] text-center',
+    confirmTitle: 'text-[18px] font-bold !text-[var(--app-text)] text-center',
+    confirmText: 'mt-2 text-sm leading-6 text-[var(--app-muted)] text-center',
     confirmActions: 'flex items-center justify-center gap-2 mt-5',
-    confirmCancelBtn: 'px-4 py-2.5 text-sm font-medium text-[var(--text-sub)] rounded-[var(--btn-radius)] border border-[var(--border-color)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] transition-[background,color,border-color] duration-[180ms]',
-    confirmDeleteBtn: 'px-4 py-2.5 text-sm font-semibold text-white bg-[#E85D47] rounded-[var(--btn-radius)] hover:opacity-90 transition-[opacity] duration-[180ms]',
+    confirmCancelBtn: 'px-4 py-2.5 text-sm font-medium text-[var(--app-muted)] rounded-[var(--app-radius)] border border-[var(--app-border)] hover:bg-[var(--app-surface-alt)] hover:!text-[var(--app-text)] transition-[background,color,border-color] duration-[180ms]',
+    confirmDeleteBtn: 'px-4 py-2.5 text-sm font-semibold text-white bg-[#E85D47] rounded-[var(--app-radius)] hover:opacity-90 transition-[opacity] duration-[180ms]',
   },
 })
 
@@ -152,7 +152,7 @@ async function handleDelete(tag: StoreTag) {
 </script>
 
 <template>
-  <ConfirmDialog group="store-tags-delete" :pt="{ root: { class: 'border border-[var(--border-color)] bg-[var(--surface)] text-[var(--text)] rounded-[calc(var(--radius)+6px)] shadow-[0_20px_60px_rgba(0,0,0,0.22)] overflow-hidden max-w-[420px] w-[calc(100vw-1.5rem)]' }, header: { class: 'hidden' }, content: { class: 'px-5 sm:px-6 pt-6 pb-2' }, footer: { class: 'px-5 sm:px-6 pb-5 pt-0' }, mask: { class: 'bg-black/50 backdrop-blur-[2px]' } }">
+  <ConfirmDialog group="store-tags-delete" :pt="{ root: { class: 'border border-[var(--app-border)] !bg-[var(--app-surface)] !text-[var(--app-text)] rounded-[calc(var(--app-radius)+6px)] shadow-[0_20px_60px_rgba(0,0,0,0.22)] overflow-hidden max-w-[420px] w-[calc(100vw-1.5rem)]' }, header: { class: 'hidden' }, content: { class: 'px-5 sm:px-6 pt-6 pb-2' }, footer: { class: 'px-5 sm:px-6 pb-5 pt-0' }, mask: { class: 'bg-black/50 backdrop-blur-[2px]' } }">
     <template #container="{ message, acceptCallback, rejectCallback }">
       <div class="px-5 sm:px-6 pt-6 pb-5">
         <div :class="s.confirmIcon()">

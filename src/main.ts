@@ -22,7 +22,7 @@ app.use(PrimeVue, {
   theme: {
     preset: Aura,
     options: {
-      darkModeSelector: '[data-theme="darkminimal"], [data-theme="darkwarm"], [data-theme="pinkdark"], [data-theme="greendark"], [data-app-theme="dark"]',
+      darkModeSelector: '[data-app-theme="dark"]',
     },
   },
 })

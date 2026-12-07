@@ -84,7 +84,10 @@ Always prefer built-in PrimeVue components over writing custom HTML. If PrimeVue
   (`alwib:app-theme`), follows `prefers-color-scheme`, and `ThemeToggle.vue` switches it.
   The pre-paint script in `index.html` prevents a theme flash.
 - Store themes (`--bg`, `--surface`, `--accent`, … in `src/constants/constants.ts`) are a
-  separate system used by the builder and storefront; do not replace them with app tokens.
+  separate system used by the storefront and the `/preview` page. The builder (`HomeView`
+  and its dialogs) uses the app tokens so the editor follows light/dark mode; the store
+  theme is applied to the public storefront and to the live preview only.
+- PrimeVue dark mode is driven by `[data-app-theme="dark"]` (see `main.ts`).
 - Design guidance for this project is persisted in `design-system/alwib/MASTER.md`
   (ui-ux-pro-max skill in `.opencode/skills/`).
 

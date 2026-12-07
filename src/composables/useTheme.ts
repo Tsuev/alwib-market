@@ -4,7 +4,7 @@ export function applyTheme(themeId: string) {
   } else {
     document.documentElement.setAttribute('data-theme', themeId)
   }
-  // Sync body background for scrollbar gutter area
-  const style = getComputedStyle(document.documentElement)
-  document.body.style.background = style.getPropertyValue('--bg').trim()
+  // Body background follows the theme via CSS (var(--bg)); keep inline styles out
+  // of the way so the app-level dark theme can take over.
+  document.body.style.background = ''
 }
