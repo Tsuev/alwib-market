@@ -15,31 +15,26 @@ npm run format     # Prettier format src/
 ## Environment Variables
 
 Create a `.env` file with:
-- `VITE_SUPABASE_URL` — Supabase project URL
-- `VITE_SUPABASE_ANON_KEY` — Supabase anon key
-- `VITE_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable key
-- `VITE_API_BASE_URL` — Base URL for the axios HTTP client
-- `YOOKASSA_TEST_SHOP_ID` — YooKassa test shop ID
-- `YOOKASSA_TEST_SECRET_KEY` — YooKassa test secret key
-- `YOOKASSA_PROD_SHOP_ID` — YooKassa production shop ID
-- `YOOKASSA_PROD_SECRET_KEY` — YooKassa production secret key
-- `YOOKASSA_RETURN_URL` — URL for redirect after payment
-- `YOOKASSA_WEBHOOK_URL` — public webhook endpoint URL
+- `VITE_API_URL` — base URL of the Express API (defaults to `/api`, so normally not needed)
+- backend secrets live in `/etc/alwib-api.env` on the server (JWT_SECRET, YOOKASSA_*, SMTP_*, ADMIN_EMAILS)
+YooKassa, SMTP and JWT secrets are configured only on the server in
+`/etc/alwib-api.env` (`YOOKASSA_*`, `SMTP_*`, `JWT_SECRET`, `INTERNAL_TOKEN`);
+they never go into the frontend bundle.
 
 ## Architecture
 
-**Stack:** Vue 3 (Composition API) + TypeScript + Vite + Pinia + Vue Router + TailwindCSS v4 + PrimeVue (Aura theme) + Supabase
+**Stack:** Vue 3 (Composition API) + TypeScript + Vite + Pinia + Vue Router + TailwindCSS v4 + PrimeVue (Aura theme) + Express.js/SQLite API in `server/`
 
 **Path alias:** `@` maps to `src/`
 
-**Two HTTP clients run in parallel:**
-- `src/composables/useSupabase.ts` — Supabase client (auth + database), initialized from env vars. Auth operations live in `src/services/authServices.ts`.
-- `src/services/index.ts` — axios instance with `VITE_API_BASE_URL` as base, attaches `Bearer` token from `localStorage` on every request, logs on 401.
+**HTTP layer:**
+- `src/services/api.ts` — `fetch` wrapper around `/api`, attaches the JWT from `localStorage` (`alwib:auth-token`), maps errors to `ApiError`.
+- `src/services/authServices.ts` — sign in/up, email confirmation, password reset, session cache and activity ping.
+- `server/` — Express API: `src/routes/*` (auth, stores, products, tags, admin, billing, views/uploads), SQLite schema in `src/schema.js`, data in `/var/lib/alwib-api/app.db`.
 
 **State management:** Pinia stores in `src/stores/`. Use the composition-style `defineStore` pattern (as seen in `counter.ts`).
 
 **Composables pattern:**
-- `useSupabase` — returns the Supabase client instance
 - `useBreakpoints` — wraps `@vueuse/core` breakpoints; mobile breakpoint is `< 1024px`
 - Domain-specific composables go in `src/composables/`
 

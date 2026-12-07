@@ -85,8 +85,7 @@ Alwib построен как мультитенантное приложени�
 - Vue Router;
 - Tailwind CSS 4;
 - PrimeVue;
-- Supabase Auth, PostgreSQL и Storage;
-- Supabase Edge Functions;
+- Express.js + SQLite (API, аутентификация, загрузки) — каталог `server/`;
 - YooKassa для оплаты подписки Pro;
 - Playwright для end-to-end тестирования.
 
@@ -103,7 +102,10 @@ src/
 ├── types/             # TypeScript-типы
 └── assets/            # Стили и локальные ресурсы
 
-supabase/functions/    # Edge Functions
+server/
+├── src/               # Express API: роуты, SQLite-схема, почта, платежи
+└── scripts/           # Утилиты миграции и деплоя
+
 tests/e2e/             # Сквозные тесты
 ```
 
@@ -113,7 +115,7 @@ tests/e2e/             # Сквозные тесты
 
 - Node.js 22 или новее;
 - npm;
-- проект Supabase с настроенными таблицами, Storage и Edge Functions.
+- локальный API (`server/`) — запускается отдельно от Vite.
 
 ### Установка зависимостей
 
@@ -123,14 +125,23 @@ npm install
 
 ### Переменные окружения
 
-Создайте файл `.env` в корне проекта:
+Frontend обращается к API по относительному пути `/api`, поэтому `.env` нужен только если API живёт на другом домене:
 
 ```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_API_URL=https://store.alwib.ru/api
 ```
 
-Для платежей и серверных функций также используются секреты YooKassa. Их следует хранить только в окружении Supabase Edge Functions и не помещать во frontend-код или переменные `VITE_*`.
+Секреты бэкенда (JWT, YooKassa, SMTP) лежат в `/etc/alwib-api.env` на сервере и никогда не попадают во frontend-код или переменные `VITE_*`.
+
+Локальный запуск API:
+
+```bash
+cd server
+npm install
+JWT_SECRET=dev-secret ADMIN_EMAILS=you@example.com npm start
+```
+
+Vite проксирует `/api` и `/uploads` на `http://127.0.0.1:4000`.
 
 ### Запуск dev-сервера
 
@@ -166,15 +177,17 @@ npm run test:e2e
 npm run test:e2e:install
 ```
 
-## Edge Functions
+## Бэкенд
 
-В проект входят функции Supabase для серверной логики:
+`server/` — самостоятельный Express-сервис на Node.js 22 со встроенным `node:sqlite`:
 
-- `check-slug` — проверка доступности адреса магазина;
-- `create-yookassa-payment` — создание платежа за подписку;
-- `yookassa-webhook` — обработка уведомлений о платеже;
-- `process-subscription-renewals` — обработка продления подписок;
-- `increment-views` — обновление счётчиков просмотров.
+- аутентификация по email и паролю (JWT, bcrypt), подтверждение почты и сброс пароля через SMTP;
+- магазины, товары, теги, загрузка изображений;
+- счётчики просмотров, активность пользователей;
+- подписка Pro: создание платежа YooKassa, вебхук и автопродление;
+- админ-API для страницы `/admin` (скрытие и удаление магазинов, список пользователей, статистика).
+
+Данные хранятся в SQLite-файле `/var/lib/alwib-api/app.db`, загруженные файлы — в `/var/lib/alwib-api/uploads`. Деплой выполняется тем же GitHub Actions workflow: код API копируется в `/opt/alwib-api`, зависимости ставятся через `npm ci`, сервис перезапускается systemd-юнитом `alwib-api`.
 
 ## Важные ограничения
 

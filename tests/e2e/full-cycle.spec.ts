@@ -12,7 +12,7 @@ test.describe('Full Store Builder Flow', () => {
 
   test('login -> publish store -> add product -> preview -> public storefront', async ({ page }) => {
     if (process.env.E2E_MOCK_CHECK_SLUG === '1') {
-      await page.route('**/functions/v1/check-slug', async (route) => {
+      await page.route('**/api/stores/check-slug*', async (route) => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',

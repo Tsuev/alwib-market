@@ -45,6 +45,6 @@ export async function ensureDomainAvailable(page: Page, input: Locator): Promise
   }
 
   throw new Error(
-    'Не удалось подтвердить свободный slug через check-slug (домен занят или edge function недоступна)',
+    'Не удалось подтвердить свободный slug через API (домен занят или сервер недоступен)',
   )
 }
