@@ -87,7 +87,7 @@ const styles = tv({
     loadingWrap: 'flex-1 flex items-center justify-center',
     loadingSpinner:
       'w-8 h-8 border-[3px] border-[rgba(var(--app-primary-rgb),_0.2)] border-t-[var(--app-primary)] rounded-full animate-spin',
-    scrollArea: 'flex-1 overflow-y-auto',
+    scrollArea: 'builder-scroll flex-1 overflow-y-auto',
     contentInner: 'max-w-[900px] mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-[132px] sm:pb-[120px]',
     section: 'mb-10',
     sectionTitle: 'text-lg font-bold !text-[var(--app-text)]',
@@ -970,6 +970,24 @@ async function handleSignOut() {
 
 :deep(.tippy-box[data-theme~='publish-hint'] .tippy-arrow) {
   color: var(--app-text);
+}
+
+/* Keep the account scrollbar on the app palette: switching the store theme must
+   not repaint it with the store accent. */
+.builder-scroll {
+  scrollbar-color: rgba(var(--app-primary-rgb), 0.42) rgba(var(--app-primary-rgb), 0.08);
+}
+
+.builder-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--app-primary-rgb), 0.42);
+}
+
+.builder-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--app-primary-rgb), 0.62);
+}
+
+.builder-scroll::-webkit-scrollbar-track {
+  background-color: rgba(var(--app-primary-rgb), 0.08);
 }
 
 /* Hide scrollbar on theme tabs row */
