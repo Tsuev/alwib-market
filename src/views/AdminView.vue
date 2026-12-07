@@ -68,7 +68,12 @@ const styles = tv({
     tableCard: 'rounded-2xl border border-line bg-surface shadow-[var(--app-shadow)]',
     cellTitle: 'font-semibold text-ink',
     cellMuted: 'text-xs text-faint',
-    actions: 'flex items-center justify-end gap-1.5',
+    actions: 'flex items-center justify-end gap-1',
+    iconBtn:
+      'inline-flex size-8 items-center justify-center rounded-lg border border-line bg-surface text-muted transition hover:border-primary hover:text-primary-ink disabled:pointer-events-none disabled:opacity-50',
+    iconBtnDanger:
+      'inline-flex size-8 items-center justify-center rounded-lg border border-line bg-surface text-muted transition hover:border-danger hover:bg-danger-soft hover:text-danger disabled:pointer-events-none disabled:opacity-50',
+    icon: 'size-4',
     badge: 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold',
     linkMuted: 'text-primary hover:underline',
     dialogBody: 'break-all rounded-lg bg-surface-alt p-3 text-xs text-ink',
@@ -389,7 +394,7 @@ onMounted(() => {
                   </template>
                 </Column>
 
-                <Column header="" style="width: 210px; min-width: 210px">
+                <Column header="" style="width: 130px; min-width: 130px">
                   <template #body="{ data }">
                     <div :class="s.actions()">
                       <a
@@ -397,25 +402,42 @@ onMounted(() => {
                         :href="`/${data.slug}`"
                         target="_blank"
                         rel="noopener"
-                        :class="[s.ghostLink(), '!px-2 !py-1 !text-xs']"
+                        :class="s.iconBtn()"
+                        :title="`Открыть /${data.slug}`"
+                        :aria-label="`Открыть /${data.slug}`"
                       >
-                        Открыть
+                        <svg :class="s.icon()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+                        </svg>
                       </a>
-                      <Button
-                        :label="data.hidden ? 'Показать' : 'Скрыть'"
-                        size="small"
-                        text
-                        :loading="busyId === data.id"
+                      <button
+                        type="button"
+                        :class="s.iconBtn()"
+                        :title="data.hidden ? 'Показать в каталоге' : 'Скрыть из каталога'"
+                        :aria-label="data.hidden ? 'Показать в каталоге' : 'Скрыть из каталога'"
+                        :disabled="busyId === data.id"
                         @click="toggleHidden(data)"
-                      />
-                      <Button
-                        label="Удалить"
-                        size="small"
-                        text
-                        severity="danger"
-                        :loading="busyId === data.id"
+                      >
+                        <svg v-if="data.hidden" :class="s.icon()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <svg v-else :class="s.icon()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.2A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.6 8.6 2 12 2 12s3.5 6 10 6a10.9 10.9 0 0 0 4.1-.8" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        :class="s.iconBtnDanger()"
+                        title="Удалить магазин"
+                        aria-label="Удалить магазин"
+                        :disabled="busyId === data.id"
                         @click="askDelete(data)"
-                      />
+                      >
+                        <svg :class="s.icon()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+                        </svg>
+                      </button>
                     </div>
                   </template>
                 </Column>
