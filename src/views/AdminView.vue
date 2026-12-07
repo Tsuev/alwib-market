@@ -360,7 +360,7 @@ onMounted(() => {
                   <template #body="{ data }">
                     <div :class="s.cellTitle()">{{ data.name || 'Без названия' }}</div>
                     <div :class="s.cellMuted()">
-                      {{ data.slug ? `/${data.slug}` : 'slug не задан' }}
+                      {{ data.slug ? `/${data.slug}` : 'slug не задан' }} · {{ formatDate(data.createdAt) }}
                     </div>
                   </template>
                 </Column>
@@ -389,13 +389,7 @@ onMounted(() => {
                   </template>
                 </Column>
 
-                <Column header="Создан" field="createdAt" sortable style="width: 130px">
-                  <template #body="{ data }">
-                    <span :class="s.cellMuted()">{{ formatDate(data.createdAt) }}</span>
-                  </template>
-                </Column>
-
-                <Column header="" style="width: 240px; min-width: 240px">
+                <Column header="" style="width: 210px; min-width: 210px">
                   <template #body="{ data }">
                     <div :class="s.actions()">
                       <a
