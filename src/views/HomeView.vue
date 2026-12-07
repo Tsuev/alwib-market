@@ -8,11 +8,11 @@ import InputText from 'primevue/inputtext'
 import InputMask from 'primevue/inputmask'
 import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
-import { useSupabase } from '@/composables/useSupabase'
 import { GUEST_STORE_KEY, useStoreBuilderStore } from '@/stores/storeBuilder'
 import { THEMES } from '@/constants/constants'
 import { uploadPhoto } from '@/composables/useStorageUpload'
 import { getSession, signOut } from '@/services/authServices'
+import { checkSlugAvailable as checkSlugAvailableApi } from '@/services/storeService'
 import UploadZone from '@/components/storeBuilder/UploadZone.vue'
 import AdminProductCard from '@/components/storeBuilder/AdminProductCard.vue'
 import ProductFormDialog from '@/components/storeBuilder/ProductFormDialog.vue'
@@ -152,7 +152,6 @@ const styles = tv({
     lockedHint: 'text-[11px] text-[var(--text-sub)] mt-1.5 flex items-center gap-1',
   },
 })
-const { supabase } = useSupabase()
 
 const s = styles()
 const publishTippy = useTippy(publishButtonRef, {
@@ -381,25 +380,7 @@ function handleDomainInput(e: Event) {
 
 async function checkSlugAvailable(slug: string): Promise<boolean | null> {
   if (store.guestMode) return true
-  const { data: sessionData } = await supabase.auth.getSession()
-  const accessToken = sessionData.session?.access_token
-  const { data, error } = await supabase.functions.invoke('check-slug', {
-    headers: accessToken
-      ? {
-          Authorization: `Bearer ${accessToken}`,
-        }
-      : undefined,
-    body: {
-      slug,
-      currentStoreId: store.storeData.id ?? null,
-    },
-  })
-
-  if (error || !data || typeof data.available !== 'boolean') {
-    return null
-  }
-
-  return data.available
+  return checkSlugAvailableApi(slug, store.storeData.id ?? null)
 }
 
 function validateWhatsapp(val: string | null): boolean {

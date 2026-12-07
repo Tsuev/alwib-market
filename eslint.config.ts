@@ -10,7 +10,15 @@ export default defineConfigWithVueTs(
 
   {
     name: 'app/files-to-ignore',
-    ignores: ['**/dist/**', '**/dist-ssr/**', '**/coverage/**'],
+    ignores: ['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/node_modules/**'],
+  },
+
+  {
+    name: 'server/console',
+    files: ['server/**/*.js'],
+    rules: {
+      'no-console': 'off',
+    },
   },
 
   pluginVue.configs['flat/essential'],

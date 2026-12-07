@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import { getSession } from '@/services/authServices'
+import { getCurrentUser, pingActivity } from '@/services/authServices'
 import { trackPageView } from '@/services/yandexMetrika'
 import { GUEST_STORE_KEY } from '@/stores/storeBuilder'
 
@@ -44,6 +44,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('../views/AdminView.vue'),
+      meta: { admin: true },
+    },
+    {
       path: '/:slug',
       name: 'storefront',
       component: () => import('../views/StorefrontView.vue'),
@@ -54,19 +60,22 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  const session = await getSession()
+  const current = await getCurrentUser()
   const isPublic = to.meta.public === true
   const isGuest = to.meta.guest === true && typeof window !== 'undefined' &&
     window.localStorage.getItem(GUEST_STORE_KEY) !== null
 
-  if (!session && !isPublic && !isGuest) return { name: 'auth' }
-  if (session && to.name === 'auth') return { name: 'home' }
+  if (!current && !isPublic && !isGuest) return { name: 'auth' }
+  if (current && to.name === 'auth') return { name: 'home' }
+  if (to.meta.admin === true && !current?.isAdmin) return { name: 'home' }
 })
 
 router.afterEach((to, from) => {
   if (typeof window === 'undefined') {
     return
   }
+
+  void pingActivity()
 
   const currentUrl = new URL(to.fullPath, window.location.origin).href
   const previousUrl = from.fullPath

@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useSupabase } from '@/composables/useSupabase'
-import { mapAuthError, signOut, updatePassword } from '@/services/authServices'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { resetPasswordWithToken } from '@/services/authServices'
 
 const router = useRouter()
-const { supabase } = useSupabase()
+const route = useRoute()
+
+const token = computed(() => {
+  const raw = route.query.token
+  return typeof raw === 'string' ? raw : ''
+})
 
 const password = ref('')
 const confirmPassword = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const loading = ref(false)
-const checkedSession = ref(false)
-const hasRecoverySession = ref(false)
 const success = ref(false)
 const error = ref('')
 
@@ -21,24 +23,11 @@ const passwordsMatch = computed(() =>
   confirmPassword.value ? password.value === confirmPassword.value : null,
 )
 
-let unsubscribe: (() => void) | undefined
-
-onMounted(async () => {
-  const { data } = supabase.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY' && session) hasRecoverySession.value = true
-    if (!session && event === 'SIGNED_OUT') hasRecoverySession.value = false
-  })
-  unsubscribe = data.subscription.unsubscribe
-
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
-  if (sessionError) error.value = mapAuthError(sessionError.message)
-  hasRecoverySession.value ||= Boolean(sessionData.session)
-  checkedSession.value = true
-})
-
-onBeforeUnmount(() => unsubscribe?.())
-
 async function submit() {
+  if (!token.value) {
+    error.value = 'Ссылка недействительна'
+    return
+  }
   if (password.value.length < 6) {
     error.value = 'Пароль должен содержать минимум 6 символов'
     return
@@ -51,14 +40,13 @@ async function submit() {
   error.value = ''
   loading.value = true
   try {
-    const result = await updatePassword(password.value)
+    const result = await resetPasswordWithToken(token.value, password.value)
     if (result.error) {
       error.value = result.error
       return
     }
 
     success.value = true
-    await signOut()
     window.setTimeout(() => router.replace('/auth'), 1400)
   } finally {
     loading.value = false
@@ -77,12 +65,7 @@ async function submit() {
         <p class="mt-2 text-center text-sm leading-6 text-zinc-500">Перенаправляем на страницу входа…</p>
       </template>
 
-      <template v-else-if="!checkedSession">
-        <div class="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-        <p class="mt-4 text-center text-sm text-zinc-500">Проверяем ссылку для восстановления…</p>
-      </template>
-
-      <template v-else-if="!hasRecoverySession">
+      <template v-else-if="!token">
         <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
         </div>

@@ -1,12 +1,8 @@
-import { useSupabase } from '@/composables/useSupabase'
 import heic2any from 'heic2any'
-
-const BUCKET = 'Alwib-store'
+import { api } from '@/services/api'
 const MAX_INPUT_BYTES = 20 * 1024 * 1024
 const TARGET_BYTES = 1.1 * 1024 * 1024
 const HEIC_TYPES = new Set(['image/heic', 'image/heif'])
-
-const { supabase } = useSupabase()
 
 function isHeicFile(file: File) {
   return HEIC_TYPES.has(file.type) || /\.hei[cf]$/i.test(file.name)
@@ -116,20 +112,14 @@ export async function preparePhotoForUpload(file: File): Promise<File> {
 
 export async function uploadPhoto(
   file: File,
-  userId: string,
+  _userId: string,
   prefix: 'store' | 'product' | 'banner',
 ): Promise<string> {
   const prepared = await preparePhotoForUpload(file)
-  const contentType = prepared.type || 'image/jpeg'
-  const ext =
-    contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg'
-  const path = `${userId}/${prefix}-${Date.now()}.${ext}`
+  const formData = new FormData()
+  formData.append('file', prepared)
+  formData.append('prefix', prefix)
 
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, prepared, { contentType, upsert: false })
-
-  if (error) throw new Error(error.message)
-
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+  const data = await api<{ url: string }>('/uploads', { method: 'POST', formData })
+  return data.url
 }

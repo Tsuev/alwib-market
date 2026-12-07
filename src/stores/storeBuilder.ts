@@ -12,8 +12,6 @@ import {
   dedupeTagNames,
   ensureStoreTags,
   loadStoreTags,
-  removeTagFromProducts,
-  renameTagInProducts,
   updateStoreTag as dbUpdateStoreTag,
 } from '@/services/tagService'
 
@@ -140,11 +138,11 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     loading.value = true
     try {
       const guestSnapshot = readGuestSnapshot()
-      let store = await loadStore(uid)
+      let store = await loadStore()
 
       // First login after email confirmation: create an empty store automatically.
       if (!store) {
-        store = await dbSaveStore({ ...DEFAULT_STORE }, uid, theme.value)
+        store = await dbSaveStore({ ...DEFAULT_STORE }, theme.value)
       }
 
       let normalizedStore = store
@@ -152,7 +150,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
       const themeAllowed = isThemeAllowedForPlan(store.theme, subscriptionActive)
 
       if (!subscriptionActive && (store.plan !== 'free' || !themeAllowed)) {
-        normalizedStore = await applyFreePlanFallbacks(store.id)
+        normalizedStore = await applyFreePlanFallbacks()
       }
 
       const { theme: storeTheme, ...rest } = normalizedStore
@@ -164,7 +162,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
 
       // Move the guest draft into the newly authenticated account once.
       if (guestSnapshot) {
-        const saved = await dbSaveStore({ ...guestSnapshot.store, id: store.id }, uid, guestSnapshot.theme)
+        const saved = await dbSaveStore({ ...guestSnapshot.store, id: store.id }, guestSnapshot.theme)
         const { theme: migratedTheme, ...migratedStore } = saved
         storeData.value = migratedStore
         theme.value = migratedTheme
@@ -201,7 +199,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     if (!userId.value) throw new Error('Не авторизован')
     saving.value = true
     try {
-      const saved = await dbSaveStore(storeData.value, userId.value, theme.value)
+      const saved = await dbSaveStore(storeData.value, theme.value)
       const { theme: savedTheme, ...rest } = saved
       storeData.value = rest
       theme.value = savedTheme
@@ -215,7 +213,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     theme.value = t
     applyTheme(t)
     if (storeData.value.id) {
-      await dbUpdateTheme(storeData.value.id, t)
+      await dbUpdateTheme(t)
       syncPublishedSnapshot()
     }
     persistGuest()
@@ -350,7 +348,7 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     const updatedTag = await dbUpdateStoreTag(tagId, name)
 
     if (current.name !== updatedTag.name) {
-      await renameTagInProducts(storeData.value.id, current.name, updatedTag.name)
+      // The backend renames the tag inside products as well.
       products.value = products.value.map((product) => ({
         ...product,
         tags: dedupeTagNames(
@@ -379,8 +377,8 @@ export const useStoreBuilderStore = defineStore('storeBuilder', () => {
     const current = storeTags.value.find((tag) => tag.id === tagId)
     if (!current) return
 
+    // The backend also strips the tag from products of this store.
     await dbDeleteStoreTag(tagId)
-    await removeTagFromProducts(storeData.value.id, current.name)
 
     storeTags.value = storeTags.value.filter((tag) => tag.id !== tagId)
     products.value = products.value.map((product) => ({

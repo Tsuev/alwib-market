@@ -63,7 +63,6 @@ const {
   rootCompact,
   imgWrap,
   imgWrapCompact,
-  img,
   cartControl,
   cartControlCompact,
   badge,

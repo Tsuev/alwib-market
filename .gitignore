@@ -8,3 +8,5 @@ migrations
 deno.lock
 supabase/config.toml
 supabase/migrations/*
+
+server/data

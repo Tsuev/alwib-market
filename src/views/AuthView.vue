@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { tv } from 'tailwind-variants'
-import { signIn, signUp, signInWithGoogle, resetPassword } from '@/services/authServices'
+import { confirmEmail, signIn, signUp, signInWithGoogle, resetPassword } from '@/services/authServices'
 import { GUEST_STORE_KEY } from '@/stores/storeBuilder'
 
 type Mode = 'login' | 'register' | 'forgot'
@@ -21,9 +21,24 @@ const googleLoading = ref(false)
 const showGoogleAuth = false
 const error = ref('')
 const success = ref(false)
+const notice = ref('')
 const emailFocused = ref(false)
 const passFocused = ref(false)
 const confirmFocused = ref(false)
+
+onMounted(async () => {
+  const confirmToken = route.query.confirm
+  if (typeof confirmToken !== 'string' || !confirmToken) return
+
+  const result = await confirmEmail(confirmToken)
+  if (result.error) {
+    error.value = result.error
+    return
+  }
+
+  notice.value = 'Email подтверждён. Теперь войдите в аккаунт.'
+  mode.value = 'login'
+})
 
 const passwordStrength = computed(() => {
   const p = password.value
@@ -361,12 +376,19 @@ const s = styles()
             {{ mode === 'forgot' ? 'Письмо отправлено!' : mode === 'login' ? 'Вход выполнен!' : 'Аккаунт создан!' }}
           </div>
           <div :class="s.successSub()">
-            {{ mode === 'forgot' ? 'Проверьте почту и перейдите по ссылке для сброса пароля' : mode === 'register' ? 'Перейдите на почту и активируйте свой личный кабинет' : 'Добро пожаловать в панель управления' }}
+            {{ mode === 'forgot' ? 'Проверьте почту и перейдите по ссылке для сброса пароля' : mode === 'register' ? 'Подтверждение отправлено на почту, а кабинет уже доступен' : 'Добро пожаловать в панель управления' }}
           </div>
         </div>
 
         <!-- Form state -->
         <template v-else>
+          <p
+            v-if="notice"
+            class="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+          >
+            {{ notice }}
+          </p>
+
           <!-- Header -->
           <div :class="s.formHeader()" style="animation: fadeUp 300ms ease both">
             <h2 :class="s.formTitle()">

@@ -13,4 +13,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    proxy: {
+      '/api': 'http://127.0.0.1:4000',
+      '/uploads': 'http://127.0.0.1:4000',
+    },
+  },
 })

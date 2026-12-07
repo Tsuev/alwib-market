@@ -1,19 +1,11 @@
-import { useSupabase } from '@/composables/useSupabase'
-
-const { supabase } = useSupabase()
+import { api } from '@/services/api'
 
 type AnalyticsTarget =
   | { entity: 'store'; id: string }
   | { entity: 'product'; id: string }
 
 async function incrementViews(target: AnalyticsTarget): Promise<void> {
-  const { error } = await supabase.functions.invoke('increment-views', {
-    body: target,
-  })
-
-  if (error) {
-    throw new Error(error.message)
-  }
+  await api('/views', { method: 'POST', body: target })
 }
 
 export async function trackStoreView(storeId: string): Promise<void> {

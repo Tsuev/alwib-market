@@ -1,6 +1,4 @@
-import { useSupabase } from '@/composables/useSupabase'
-
-const { supabase } = useSupabase()
+import { ApiError, api } from '@/services/api'
 
 const SUBSCRIPTION_CHECKOUT_KEY = 'alwib:subscription-checkout'
 
@@ -37,32 +35,21 @@ function parsePendingCheckout(raw: string | null): PendingCheckout | null {
 }
 
 export async function createProCheckout(): Promise<CreateCheckoutResult> {
-  const { data, error } = await supabase.functions.invoke('create-yookassa-payment', {
-    body: {
-      plan: 'pro',
-      interval: 'month',
-    },
-  })
+  try {
+    const data = await api<{ paymentId: string; confirmationUrl: string }>(
+      '/subscription/checkout',
+      { method: 'POST', body: { plan: 'pro', interval: 'month' } },
+    )
 
-  if (error) {
-    throw new Error(error.message || 'Не удалось создать платеж')
-  }
-
-  if (data?.error === 'already_pro') {
-    throw new Error('Подписка Pro уже активна')
-  }
-
-  if (
-    !data ||
-    typeof data.confirmationUrl !== 'string' ||
-    typeof data.paymentId !== 'string'
-  ) {
-    throw new Error('Функция оплаты вернула некорректный ответ')
-  }
-
-  return {
-    confirmationUrl: data.confirmationUrl,
-    paymentId: data.paymentId,
+    return {
+      confirmationUrl: data.confirmationUrl,
+      paymentId: data.paymentId,
+    }
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'already_pro') {
+      throw new Error('Подписка Pro уже активна')
+    }
+    throw error instanceof Error ? error : new Error('Не удалось создать платеж')
   }
 }
 
