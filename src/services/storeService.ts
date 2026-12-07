@@ -46,11 +46,19 @@ export interface StoreCatalogItem {
   slug: string
   description: string
   logoUrl: string | null
+  views: number
 }
 
 export interface StoreCatalogPage {
   stores: StoreCatalogItem[]
   hasMore: boolean
+}
+
+export type StoreCatalogSort = 'views-desc' | 'views-asc'
+
+export interface StoreCatalogOptions {
+  search?: string
+  sort?: StoreCatalogSort
 }
 
 const STORE_CATALOG_PAGE_SIZE = 24
@@ -99,20 +107,36 @@ export async function loadStoreBySlug(
   return data ? fromDb(data as unknown as DbStore) : null
 }
 
-export async function loadStoreCatalogPage(offset = 0): Promise<StoreCatalogPage> {
-  // Fetch one extra row to determine whether another page is available without a count query.
-  const { data, error } = await supabase
+export async function loadStoreCatalogPage(
+  offset = 0,
+  { search = '', sort = 'views-desc' }: StoreCatalogOptions = {},
+): Promise<StoreCatalogPage> {
+  // PostgREST reads commas/parens as filter syntax and `%` as a wildcard, so
+  // drop them from user input instead of trying to escape them.
+  const term = search.replace(/[,()%\\*"]/g, ' ').trim()
+
+  let query = supabase
     .from('stores')
-    .select('id, name, slug, description, logo_url')
+    .select('id, name, slug, description, logo_url, views')
     .not('slug', 'is', null)
     .neq('slug', '')
-    .order('views', { ascending: false })
+
+  if (term) {
+    query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%`)
+  }
+
+  // Fetch one extra row to determine whether another page is available without a count query.
+  const { data, error } = await query
+    .order('views', { ascending: sort === 'views-asc' })
     .order('created_at', { ascending: false })
     .range(offset, offset + STORE_CATALOG_PAGE_SIZE)
 
   if (error) throw new Error(error.message)
 
-  const rows = (data ?? []) as Pick<DbStore, 'id' | 'name' | 'slug' | 'description' | 'logo_url'>[]
+  const rows = (data ?? []) as Pick<
+    DbStore,
+    'id' | 'name' | 'slug' | 'description' | 'logo_url' | 'views'
+  >[]
   return {
     stores: rows.slice(0, STORE_CATALOG_PAGE_SIZE).map((row) => ({
       id: row.id,
@@ -120,6 +144,7 @@ export async function loadStoreCatalogPage(offset = 0): Promise<StoreCatalogPage
       slug: row.slug ?? '',
       description: row.description?.trim() || 'Описание магазина пока не добавлено.',
       logoUrl: row.logo_url,
+      views: row.views ?? 0,
     })),
     hasMore: rows.length > STORE_CATALOG_PAGE_SIZE,
   }
