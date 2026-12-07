@@ -51,7 +51,7 @@ const areaPath = computed(() => {
   return `${linePath.value} L${last.x},${HEIGHT} L${first.x},${HEIGHT} Z`
 })
 
-const gradientId = computed(() => `line-gradient-${props.color.replace('#', '')}`)
+const gradientId = `line-gradient-${Math.random().toString(36).slice(2, 9)}`
 
 const firstDay = computed(() => props.points[0]?.day ?? null)
 const lastDay = computed(() => props.points[props.points.length - 1]?.day ?? null)

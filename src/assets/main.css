@@ -4,6 +4,90 @@
   --font-sans: 'Manrope', sans-serif;
 }
 
+/* ── App chrome tokens (light / dark). Store themes below are separate. ── */
+:root {
+  --app-bg: #f8fafc;
+  --app-surface: #ffffff;
+  --app-surface-alt: #f2f4f7;
+  --app-border: #eaecf0;
+  --app-text: #172033;
+  --app-muted: #667085;
+  --app-faint: #98a2b3;
+  --app-primary: #2f855a;
+  --app-primary-hover: #276749;
+  --app-primary-soft: #ecfdf3;
+  --app-primary-ink: #276749;
+  --app-primary-contrast: #ffffff;
+  --app-danger: #b42318;
+  --app-danger-soft: #fef3f2;
+  --app-ring: rgba(47, 133, 90, 0.28);
+  --app-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 32px -16px rgba(16, 24, 40, 0.18);
+  --app-shadow-lg: 0 24px 60px -24px rgba(16, 24, 40, 0.28);
+  --app-grid: rgba(47, 133, 90, 0.07);
+}
+
+html[data-app-theme='dark'] {
+  --app-bg: #0b1210;
+  --app-surface: #111a17;
+  --app-surface-alt: #16211d;
+  --app-border: #24322c;
+  --app-text: #e9f0ec;
+  --app-muted: #9db0a8;
+  --app-faint: #74887f;
+  --app-primary: #48a878;
+  --app-primary-hover: #5cba8a;
+  --app-primary-soft: rgba(72, 168, 120, 0.14);
+  --app-primary-ink: #86d9ae;
+  --app-primary-contrast: #06130c;
+  --app-danger: #ff8b7e;
+  --app-danger-soft: rgba(255, 139, 126, 0.12);
+  --app-ring: rgba(72, 168, 120, 0.4);
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  --app-shadow-lg: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  --app-grid: rgba(72, 168, 120, 0.12);
+  color-scheme: dark;
+
+  --color-app: #0b1210;
+  --color-surface: #111a17;
+  --color-surface-alt: #16211d;
+  --color-line: #24322c;
+  --color-ink: #e9f0ec;
+  --color-muted: #9db0a8;
+  --color-faint: #74887f;
+  --color-primary: #48a878;
+  --color-primary-hover: #5cba8a;
+  --color-primary-soft: rgba(72, 168, 120, 0.14);
+  --color-primary-ink: #86d9ae;
+  --color-primary-contrast: #06130c;
+  --color-danger: #ff8b7e;
+  --color-danger-soft: rgba(255, 139, 126, 0.12);
+}
+
+/* Utilities are generated from these tokens; dark mode overrides the same
+   --color-* variables at runtime. */
+@theme {
+  --color-app: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f2f4f7;
+  --color-line: #eaecf0;
+  --color-ink: #172033;
+  --color-muted: #667085;
+  --color-faint: #98a2b3;
+  --color-primary: #2f855a;
+  --color-primary-hover: #276749;
+  --color-primary-soft: #ecfdf3;
+  --color-primary-ink: #276749;
+  --color-primary-contrast: #ffffff;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+}
+
+html[data-app-theme='dark'] body {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+
 /* ── Default theme: Minimal Clean ── */
 :root {
   --bg: #ffffff;

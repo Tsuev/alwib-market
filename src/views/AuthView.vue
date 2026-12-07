@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { tv } from 'tailwind-variants'
 import { confirmEmail, signIn, signUp, signInWithGoogle, resetPassword } from '@/services/authServices'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import { GUEST_STORE_KEY } from '@/stores/storeBuilder'
 
 type Mode = 'login' | 'register' | 'forgot'
@@ -178,8 +179,8 @@ const geoShapes: Array<{
 
 const styles = tv({
   slots: {
-    page: 'min-h-screen bg-[#ecfdf5] flex items-center justify-center p-4 relative overflow-hidden',
-    card: 'flex rounded-[20px] overflow-hidden shadow-[0_40px_80px_rgba(0,0,0,0.18)] w-full max-w-[840px] relative z-[1]',
+    page: 'min-h-screen bg-app flex items-center justify-center p-4 relative overflow-hidden',
+    card: 'flex rounded-3xl overflow-hidden border border-line bg-surface shadow-[var(--app-shadow-lg)] w-full max-w-[840px] relative z-[1]',
     // Left panel
     left: 'hidden md:flex w-[380px] shrink-0 relative overflow-hidden flex-col justify-between p-10',
     logoWrap: 'flex items-center gap-2.5 relative z-10',
@@ -195,22 +196,22 @@ const styles = tv({
     statNum: 'text-white font-extrabold text-[18px]',
     statLabel: 'text-white/50 text-[11px] mt-0.5',
     // Right panel
-    right: 'flex-1 bg-[#FAFAFA] flex flex-col justify-center px-10 py-12',
+    right: 'flex-1 bg-surface flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-12',
     formHeader: 'mb-7',
-    formTitle: 'text-[24px] font-extrabold text-[#111] tracking-[-0.02em] mb-1.5',
-    formSub: 'text-[13px] text-[#999]',
+    formTitle: 'text-[24px] font-extrabold text-ink tracking-[-0.02em] mb-1.5',
+    formSub: 'text-[13px] text-muted',
     formSubLink:
-      'text-[#10b981] font-semibold cursor-pointer hover:text-[#059669] transition-colors duration-150',
+      'text-primary font-semibold cursor-pointer hover:text-primary-ink transition-colors duration-150',
     // Fields
     fieldWrap: 'mb-4',
-    label: 'block text-[11px] font-bold text-[#aaa] uppercase tracking-[.07em] mb-1.5',
+    label: 'block text-[11px] font-bold text-faint uppercase tracking-[.07em] mb-1.5',
     inputBox:
-      'flex items-center border-[1.5px] border-[#E5E5E5] rounded-[10px] bg-white overflow-hidden transition-[border-color,box-shadow] duration-[180ms]',
-    inputIcon: 'px-3 text-[#ccc] flex items-center shrink-0',
+      'flex items-center border-[1.5px] border-line rounded-xl bg-surface overflow-hidden transition-[border-color,box-shadow] duration-[180ms] focus-within:border-primary focus-within:ring-2 focus-within:ring-[var(--app-ring)]',
+    inputIcon: 'px-3 text-faint flex items-center shrink-0',
     inputField:
-      'flex-1 border-none outline-none py-3 pr-3 text-sm text-[#111] bg-transparent placeholder:text-[#ccc] font-[inherit]',
+      'flex-1 border-none outline-none py-3 pr-3 text-sm text-ink bg-transparent placeholder:text-faint font-[inherit]',
     eyeBtn:
-      'px-3.5 text-[#bbb] flex items-center bg-transparent border-none cursor-pointer hover:text-[#555] transition-colors duration-150',
+      'px-3.5 text-faint flex items-center bg-transparent border-none cursor-pointer hover:text-ink transition-colors duration-150',
     // Strength bar
     strengthRow: 'flex items-center gap-2 mt-1.5',
     strengthBars: 'flex gap-1 flex-1',
@@ -220,29 +221,29 @@ const styles = tv({
     matchHint: 'text-[11px] mt-1 font-medium',
     // Error box
     errorBox:
-      'flex items-center gap-2 bg-[#fff5f5] border border-[#fecaca] rounded-[8px] px-3.5 py-2.5 text-[13px] text-[#dc2626] mb-4 fade-in',
+      'flex items-center gap-2 bg-danger-soft border border-line rounded-xl px-3.5 py-2.5 text-[13px] text-danger mb-4 fade-in',
     // Success
     successWrap: 'flex flex-col items-center text-center py-4',
     successIcon:
-      'w-16 h-16 rounded-full bg-[#d1fae5] flex items-center justify-center mx-auto mb-5',
-    successTitle: 'text-[20px] font-extrabold text-[#111] mb-2',
-    successSub: 'text-[14px] text-[#888]',
+      'w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center mx-auto mb-5',
+    successTitle: 'text-[20px] font-extrabold text-ink mb-2',
+    successSub: 'text-[14px] text-muted',
     // Submit button
     submitBtn:
-      'w-full py-[13px] rounded-[10px] text-white font-bold text-[15px] flex items-center justify-center gap-2 border-none cursor-pointer transition-[opacity,transform] duration-[180ms] disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mb-4',
+      'w-full py-[13px] rounded-xl bg-primary text-primary-contrast font-bold text-[15px] flex items-center justify-center gap-2 border-none cursor-pointer transition-[background,opacity,transform] duration-[180ms] hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mb-4',
     // Divider
     divider: 'flex items-center gap-3 mb-4',
-    dividerLine: 'flex-1 h-px bg-[#eee]',
-    dividerText: 'text-[12px] text-[#ccc] font-medium',
+    dividerLine: 'flex-1 h-px bg-line',
+    dividerText: 'text-[12px] text-faint font-medium',
     // Google button
     googleBtn:
-      'w-full py-[11px] rounded-[10px] border-[1.5px] border-[#E5E5E5] bg-white text-[#333] font-semibold text-[14px] flex items-center justify-center gap-2.5 cursor-pointer transition-[border-color,background] duration-[180ms] hover:border-[#10b981] hover:bg-[#f0fdf4]',
+      'w-full py-[11px] rounded-xl border-[1.5px] border-line bg-surface text-ink font-semibold text-[14px] flex items-center justify-center gap-2.5 cursor-pointer transition-[border-color,background] duration-[180ms] hover:border-primary hover:bg-primary-soft',
     guestBtn:
-      'w-full py-[11px] mb-3 rounded-[10px] border-[1.5px] border-[#10b981] bg-[#ecfdf5] text-[#047857] font-semibold text-[14px] flex items-center justify-center gap-2.5 cursor-pointer transition-[background,transform] duration-[180ms] hover:bg-[#d1fae5] active:scale-[0.98]',
-    legalNotice: 'mt-[-6px] mb-4 text-center text-[11px] leading-[1.55] text-[#999]',
-    legalLink: 'text-[#059669] font-semibold hover:text-[#047857] underline underline-offset-2',
+      'w-full py-[11px] mb-3 rounded-xl border-[1.5px] border-primary bg-primary-soft text-primary-ink font-semibold text-[14px] flex items-center justify-center gap-2.5 cursor-pointer transition-[background,transform] duration-[180ms] hover:bg-primary-soft/70 active:scale-[0.98]',
+    legalNotice: 'mt-[-6px] mb-4 text-center text-[11px] leading-[1.55] text-muted',
+    legalLink: 'text-primary-ink font-semibold hover:text-primary underline underline-offset-2',
     spinner:
-      'w-4 h-4 border-2 border-white/30 border-t-white rounded-full spin-anim inline-block',
+      'w-4 h-4 border-2 border-primary-contrast/30 border-t-primary-contrast rounded-full spin-anim inline-block',
   },
 })
 
@@ -251,6 +252,10 @@ const s = styles()
 
 <template>
   <div :class="s.page()">
+    <div class="absolute right-4 top-4 z-20">
+      <ThemeToggle size="sm" />
+    </div>
+
     <!-- Animated geometric background -->
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
       <div

@@ -81,25 +81,25 @@ watchEffect(() => {
 </script>
 
 <template>
-  <main class="min-h-screen bg-[#f8faf9] px-4 py-8 sm:px-6 sm:py-12">
-    <article v-if="legalDocument" class="mx-auto max-w-3xl rounded-2xl bg-white px-6 py-8 shadow-sm sm:px-10 sm:py-12">
-      <button class="mb-8 text-sm font-semibold text-emerald-700 hover:text-emerald-800" @click="router.push('/auth')">
+  <main class="min-h-screen bg-app px-4 py-8 text-ink sm:px-6 sm:py-12">
+    <article v-if="legalDocument" class="mx-auto max-w-3xl rounded-2xl border border-line bg-surface px-6 py-8 shadow-[var(--app-shadow)] sm:px-10 sm:py-12">
+      <button class="mb-8 text-sm font-semibold text-primary-ink hover:text-primary" @click="router.push('/auth')">
         ← К регистрации
       </button>
-      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{{ legalDocument.title }}</h1>
-      <p class="mt-3 text-sm text-slate-500">Дата обновления: {{ legalDocument.updatedAt }}</p>
+      <h1 class="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{{ legalDocument.title }}</h1>
+      <p class="mt-3 text-sm text-muted">Дата обновления: {{ legalDocument.updatedAt }}</p>
 
       <section v-for="section in legalDocument.sections" :key="section.title" class="mt-8">
-        <h2 class="text-lg font-bold text-slate-900">{{ section.title }}</h2>
-        <p v-for="paragraph in section.paragraphs" :key="paragraph" class="mt-3 text-[15px] leading-7 text-slate-700">
+        <h2 class="text-lg font-bold text-ink">{{ section.title }}</h2>
+        <p v-for="paragraph in section.paragraphs" :key="paragraph" class="mt-3 text-[15px] leading-7 text-muted">
           {{ paragraph }}
         </p>
       </section>
     </article>
 
-    <section v-else class="mx-auto max-w-xl rounded-2xl bg-white p-8 text-center shadow-sm">
-      <h1 class="text-2xl font-extrabold text-slate-900">Документ не найден</h1>
-      <button class="mt-5 text-sm font-semibold text-emerald-700 hover:text-emerald-800" @click="router.push('/auth')">
+    <section v-else class="mx-auto max-w-xl rounded-2xl border border-line bg-surface p-8 text-center shadow-[var(--app-shadow)]">
+      <h1 class="text-2xl font-extrabold text-ink">Документ не найден</h1>
+      <button class="mt-5 text-sm font-semibold text-primary-ink hover:text-primary" @click="router.push('/auth')">
         Вернуться к регистрации
       </button>
     </section>

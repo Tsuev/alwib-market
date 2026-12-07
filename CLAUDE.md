@@ -73,6 +73,21 @@ Always prefer built-in PrimeVue components over writing custom HTML. If PrimeVue
 
 ---
 
+## Theming
+
+- App chrome uses semantic tokens from `src/assets/main.css`: `--app-*` (shadows, ring) and
+  Tailwind `--color-*` utilities (`bg-app`, `bg-surface`, `text-ink`, `text-muted`,
+  `border-line`, `bg-primary`, `text-primary-contrast`, `bg-danger-soft`, …).
+- Light values keep the original palette (green `#2f855a`, ink `#172033`, bg `#f8fafc`);
+  dark values live under `html[data-app-theme='dark']` and override the same tokens.
+- `src/composables/useAppTheme.ts` stores the choice in `localStorage`
+  (`alwib:app-theme`), follows `prefers-color-scheme`, and `ThemeToggle.vue` switches it.
+  The pre-paint script in `index.html` prevents a theme flash.
+- Store themes (`--bg`, `--surface`, `--accent`, … in `src/constants/constants.ts`) are a
+  separate system used by the builder and storefront; do not replace them with app tokens.
+- Design guidance for this project is persisted in `design-system/alwib/MASTER.md`
+  (ui-ux-pro-max skill in `.opencode/skills/`).
+
 ## Styling
 
 ### Rule: All styles go through `tailwind-variants` (`tv`)

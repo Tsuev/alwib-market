@@ -5,6 +5,18 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/logo.png" type="image/png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fafc">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('alwib:app-theme')
+        var dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.setAttribute('data-app-theme', dark ? 'dark' : 'light')
+      } catch (error) {
+        document.documentElement.setAttribute('data-app-theme', 'light')
+      }
+    })()
+  </script>
   <title>Онлайн Витрина</title>
   <meta name="description" content="Создавайте и публикуйте онлайн-витрины.">
   <meta property="og:type" content="website">
@@ -29,6 +41,7 @@
       justify-content: center;
       gap: 20px;
       background: #ffffff;
+      transition: background 200ms ease;
       font-family: 'Manrope', system-ui, sans-serif;
       transition: opacity 0.5s ease;
     }
@@ -68,6 +81,19 @@
       to {
         transform: rotate(360deg);
       }
+    }
+
+    html[data-app-theme='dark'] #app-preloader {
+      background: #0b1210;
+    }
+
+    html[data-app-theme='dark'] #app-preloader .preloader-name {
+      color: #e9f0ec;
+    }
+
+    html[data-app-theme='dark'] #app-preloader .preloader-ring {
+      border-color: rgba(233, 240, 236, 0.16);
+      border-top-color: #48a878;
     }
   </style>
   <!-- Yandex.Metrika counter -->

@@ -15,6 +15,7 @@ import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import TrendChart from '@/components/admin/TrendChart.vue'
 import BarChart from '@/components/admin/BarChart.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import {
   createPasswordResetLink,
   deleteAdminStore,
@@ -44,43 +45,43 @@ const resetLinkDialog = ref(false)
 
 const styles = tv({
   slots: {
-    page: 'min-h-screen bg-[#f8fafc] text-[#172033]',
+    page: 'min-h-screen bg-app text-ink',
     container: 'mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12',
     topbar: 'mb-8 flex flex-wrap items-center justify-between gap-4',
     brand: 'flex items-center gap-3',
-    brandMark: 'size-10 rounded-xl bg-[#2f855a] p-2 text-white',
-    brandLabel: 'text-sm font-extrabold uppercase tracking-[0.14em] text-[#2f855a]',
+    brandMark: 'size-10 rounded-xl bg-primary p-2 text-primary-contrast',
+    brandLabel: 'text-sm font-extrabold uppercase tracking-[0.14em] text-primary',
     title: 'mt-1 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl',
     topbarActions: 'flex items-center gap-3',
     ghostLink:
-      'rounded-lg border border-[#eaecf0] bg-white px-4 py-2 text-sm font-semibold text-[#344054] transition hover:border-[#b7e4c7] hover:text-[#276749]',
+      'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-[var(--app-shadow)] transition hover:border-primary hover:text-primary-ink',
     kpiGrid: 'mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4',
-    kpiCard: 'rounded-2xl border border-[#eaecf0] bg-white p-4 shadow-sm',
-    kpiLabel: 'text-xs font-semibold uppercase tracking-[0.08em] text-[#98a2b3]',
+    kpiCard: 'rounded-2xl border border-line bg-surface p-4 shadow-[var(--app-shadow)]',
+    kpiLabel: 'text-xs font-semibold uppercase tracking-[0.08em] text-faint',
     kpiValue: 'mt-2 text-2xl font-extrabold tracking-tight',
-    kpiHint: 'mt-1 text-xs text-[#667085]',
+    kpiHint: 'mt-1 text-xs text-muted',
     chartGrid: 'mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2',
-    panelCard: 'rounded-2xl border border-[#eaecf0] bg-white p-4 shadow-sm sm:p-5',
+    panelCard: 'rounded-2xl border border-line bg-surface p-4 shadow-[var(--app-shadow)] sm:p-5',
     panelTitle: 'text-sm font-extrabold',
-    panelHint: 'mt-1 text-xs text-[#98a2b3]',
+    panelHint: 'mt-1 text-xs text-faint',
     panelBody: 'mt-4',
-    tableCard: 'rounded-2xl border border-[#eaecf0] bg-white shadow-sm',
-    cellTitle: 'font-semibold text-[#172033]',
-    cellMuted: 'text-xs text-[#98a2b3]',
+    tableCard: 'rounded-2xl border border-line bg-surface shadow-[var(--app-shadow)]',
+    cellTitle: 'font-semibold text-ink',
+    cellMuted: 'text-xs text-faint',
     actions: 'flex items-center justify-end gap-1.5',
     badge: 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold',
-    linkMuted: 'text-[#2f855a] hover:underline',
-    dialogBody: 'break-all rounded-lg bg-[#f2f4f7] p-3 text-xs text-[#344054]',
+    linkMuted: 'text-primary hover:underline',
+    dialogBody: 'break-all rounded-lg bg-surface-alt p-3 text-xs text-ink',
   },
   variants: {
     state: {
-      published: { badge: 'bg-[#ecfdf3] text-[#276749]' },
-      hidden: { badge: 'bg-[#fef3f2] text-[#b42318]' },
-      draft: { badge: 'bg-[#f2f4f7] text-[#475467]' },
-      pro: { badge: 'bg-[#eef4ff] text-[#3538cd]' },
-      free: { badge: 'bg-[#f2f4f7] text-[#475467]' },
-      active: { badge: 'bg-[#ecfdf3] text-[#276749]' },
-      stale: { badge: 'bg-[#f2f4f7] text-[#667085]' },
+      published: { badge: 'bg-primary-soft text-primary-ink' },
+      hidden: { badge: 'bg-danger-soft text-danger' },
+      draft: { badge: 'bg-surface-alt text-muted' },
+      pro: { badge: 'bg-primary-soft text-primary-ink' },
+      free: { badge: 'bg-surface-alt text-muted' },
+      active: { badge: 'bg-primary-soft text-primary-ink' },
+      stale: { badge: 'bg-surface-alt text-muted' },
     },
   },
 })
@@ -255,6 +256,7 @@ onMounted(() => {
           </div>
         </div>
         <div :class="s.topbarActions()">
+          <ThemeToggle size="sm" />
           <RouterLink to="/" :class="s.ghostLink()">На сайт</RouterLink>
         </div>
       </header>
@@ -288,7 +290,7 @@ onMounted(() => {
                 <h2 :class="s.panelTitle()">Новые пользователи</h2>
                 <p :class="s.panelHint()">Регистрации за последние 30 дней</p>
                 <div :class="s.panelBody()">
-                  <TrendChart :points="stats?.series.signups ?? []" color="#2f855a" />
+                  <TrendChart :points="stats?.series.signups ?? []" color="var(--app-primary)" />
                 </div>
               </section>
 
@@ -324,7 +326,7 @@ onMounted(() => {
                 <li
                   v-for="store in stats?.topStores ?? []"
                   :key="store.id"
-                  class="flex flex-wrap items-center justify-between gap-2 border-b border-[#f2f4f7] pb-2 last:border-0 last:pb-0"
+                  class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0 last:pb-0"
                 >
                   <div>
                     <div :class="s.cellTitle()">{{ store.name || 'Без названия' }}</div>
@@ -365,7 +367,7 @@ onMounted(() => {
 
                 <Column header="Владелец" field="ownerEmail" sortable>
                   <template #body="{ data }">
-                    <span class="text-[#344054]">{{ data.ownerEmail || '—' }}</span>
+                    <span class="text-ink">{{ data.ownerEmail || '—' }}</span>
                   </template>
                 </Column>
 
@@ -505,7 +507,7 @@ onMounted(() => {
         modal
         :style="{ width: '34rem', maxWidth: '92vw' }"
       >
-        <p class="mb-3 text-sm text-[#667085]">
+        <p class="mb-3 text-sm text-muted">
           Ссылка действует 60 минут. Передайте её пользователю — письмо уходит автоматически, если настроен SMTP.
         </p>
         <div :class="s.dialogBody()">{{ resetLink }}</div>

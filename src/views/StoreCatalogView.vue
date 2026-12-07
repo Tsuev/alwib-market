@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { tv } from 'tailwind-variants'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import {
   loadStoreCatalogPage,
   type StoreCatalogItem,
@@ -33,30 +34,72 @@ let requestId = 0
 
 const styles = tv({
   slots: {
-    name: 'line-clamp-2 text-xl font-extrabold leading-7',
-    views:
-      'absolute right-5 top-5 inline-flex items-center gap-1 text-xs font-medium text-[#98a2b3] whitespace-nowrap',
-    viewsIcon: 'size-3.5',
-    toolbar: 'mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between',
+    page: 'min-h-screen bg-app text-ink',
+    header: 'sticky top-0 z-30 border-b border-line bg-app/85 backdrop-blur-xl',
+    headerInner: 'mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8',
+    brand: 'flex items-center gap-3',
+    brandMark: 'size-9 rounded-xl object-contain',
+    brandText: 'flex flex-col leading-tight',
+    brandName: 'text-sm font-extrabold tracking-[-0.01em] text-ink',
+    brandLabel: 'text-[10px] font-bold uppercase tracking-[0.18em] text-primary',
+    headerActions: 'flex items-center gap-2',
+    hero: 'relative overflow-hidden border-b border-line',
+    heroGlow:
+      'pointer-events-none absolute -right-24 -top-32 size-[28rem] rounded-full bg-[radial-gradient(circle_at_center,var(--app-grid),transparent_70%)]',
+    heroInner: 'relative mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-16',
+    eyebrow:
+      'inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary',
+    title: 'mt-5 max-w-3xl text-3xl font-extrabold tracking-[-0.04em] sm:text-5xl',
+    subtitle: 'mt-4 max-w-2xl text-base leading-7 text-muted sm:text-lg',
+    body: 'mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-10',
+    toolbar:
+      'mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between',
     searchWrap: 'relative w-full sm:max-w-sm',
-    searchIcon:
-      'pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-[#98a2b3]',
+    searchIcon: 'pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-faint',
     searchInput:
-      'w-full !pl-9 rounded-xl border border-[#eaecf0] bg-white py-2.5 pr-3 text-sm text-[#172033] shadow-sm outline-none transition placeholder:text-[#98a2b3] focus:border-[#2f855a] focus:ring-2 focus:ring-[#2f855a]/20',
+      'w-full !border-line !bg-surface !pl-9 !pr-3 !py-2.5 !text-sm !text-ink !shadow-[var(--app-shadow)] placeholder:!text-faint focus:!border-primary',
     sortRoot:
-      'inline-flex w-full items-center gap-2 rounded-xl border border-[#eaecf0] bg-white px-3 py-2.5 text-sm text-[#172033] shadow-sm transition hover:border-[#b7e4c7] sm:w-72',
-    sortLabel: 'min-w-0 flex-1 truncate text-left text-sm text-[#172033]',
-    sortDropdown: 'size-4 text-[#98a2b3]',
-    sortPanel: 'mt-1 rounded-xl border border-[#eaecf0] bg-white shadow-lg',
-    sortOption: 'px-3 py-2 text-sm text-[#172033]',
-    sortOptionSelected: 'bg-[#ecfdf3] text-[#276749] font-semibold',
+      'inline-flex w-full items-center gap-2 !border !border-line !bg-surface !px-3 !py-2.5 !text-sm !text-ink !shadow-[var(--app-shadow)] sm:w-72',
+    sortLabel: 'min-w-0 flex-1 truncate text-left text-sm text-ink',
+    sortDropdown: 'size-4 text-faint',
+    sortPanel: 'mt-1 rounded-xl border border-line bg-surface shadow-[var(--app-shadow-lg)]',
+    sortOption: 'px-3 py-2 text-sm text-ink',
+    sortOptionSelected: 'bg-primary-soft font-semibold text-primary-ink',
+    grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3',
+    card: 'group relative flex min-h-80 flex-col rounded-2xl border border-line bg-surface p-5 shadow-[var(--app-shadow)] transition duration-300 hover:-translate-y-1 hover:border-primary/40',
+    views:
+      'absolute right-5 top-5 inline-flex items-center gap-1 text-xs font-medium text-faint',
+    viewsIcon: 'size-3.5',
+    logo: 'mb-5 flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-alt p-2 text-2xl font-extrabold text-primary',
+    name: 'line-clamp-2 pr-16 text-lg font-extrabold leading-6 tracking-[-0.01em]',
+    description: 'mt-3 line-clamp-4 text-sm leading-6 text-muted',
+    cta: 'mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-contrast transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-ring)]',
+    ctaArrow: 'size-4 transition-transform duration-200 group-hover:translate-x-0.5',
+    skeleton: 'h-64 animate-pulse rounded-2xl border border-line bg-surface-alt',
+    stateBox: 'rounded-2xl border border-line bg-surface p-10 text-center text-muted',
+    stateError: 'rounded-2xl border border-line bg-danger-soft p-8 text-center',
+    loadMore:
+      'rounded-xl border border-line bg-surface px-5 py-3 text-sm font-bold text-primary-ink shadow-[var(--app-shadow)] transition hover:border-primary disabled:cursor-wait disabled:opacity-60',
   },
 })
 
 const {
-  name,
-  views,
-  viewsIcon,
+  page,
+  header,
+  headerInner,
+  brand,
+  brandMark,
+  brandText,
+  brandName,
+  brandLabel,
+  headerActions,
+  hero,
+  heroGlow,
+  heroInner,
+  eyebrow,
+  title,
+  subtitle,
+  body,
   toolbar,
   searchWrap,
   searchIcon,
@@ -67,6 +110,19 @@ const {
   sortPanel,
   sortOption,
   sortOptionSelected,
+  grid,
+  card,
+  views,
+  viewsIcon,
+  logo,
+  name,
+  description,
+  cta,
+  ctaArrow,
+  skeleton,
+  stateBox,
+  stateError,
+  loadMore,
 } = styles()
 
 const empty = computed(() => !loading.value && !errorMessage.value && stores.value.length === 0)
@@ -95,14 +151,14 @@ async function loadPage(loadMore = false) {
   }
 
   try {
-    const page = await loadStoreCatalogPage(loadMore ? stores.value.length : 0, {
+    const pageData = await loadStoreCatalogPage(loadMore ? stores.value.length : 0, {
       search: searchTerm.value,
       sort: sort.value,
     })
     if (id !== requestId) return
 
-    stores.value = loadMore ? [...stores.value, ...page.stores] : page.stores
-    hasMore.value = page.hasMore
+    stores.value = loadMore ? [...stores.value, ...pageData.stores] : pageData.stores
+    hasMore.value = pageData.hasMore
   } catch {
     if (id === requestId) errorMessage.value = 'Не удалось загрузить каталог. Попробуйте ещё раз.'
   } finally {
@@ -138,19 +194,35 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="min-h-full bg-[#f8fafc] text-[#172033]">
-    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-16">
-      <header class="mb-8 max-w-3xl sm:mb-12">
-        <div class="mb-5 flex items-center gap-3">
-          <img src="/logo.png" alt="Alwib" class="size-10 rounded-xl" >
-          <span class="text-sm font-extrabold uppercase tracking-[0.14em] text-[#2f855a]">Онлайн витрина</span>
+  <main :class="page()">
+    <header :class="header()">
+      <div :class="headerInner()">
+        <RouterLink to="/" :class="brand()">
+          <img src="/logo.png" alt="Alwib" :class="brandMark()" >
+          <span :class="brandText()">
+            <span :class="brandName()">Онлайн Витрина</span>
+            <span :class="brandLabel()">каталог магазинов</span>
+          </span>
+        </RouterLink>
+        <div :class="headerActions()">
+          <ThemeToggle size="sm" />
         </div>
-        <h1 class="text-3xl font-extrabold tracking-[-0.04em] sm:text-5xl">Каталог магазинов</h1>
-        <p class="mt-4 max-w-3xl text-base leading-7 text-[#667085] sm:text-lg">
-          Находите интересные товары у независимых продавцов. Все витрины созданы и запущены на Alwib — выбирайте магазин и переходите к покупкам.
-        </p>
-      </header>
+      </div>
+    </header>
 
+    <section :class="hero()">
+      <div :class="heroGlow()" />
+      <div :class="heroInner()">
+        <span :class="eyebrow()">Каталог</span>
+        <h1 :class="title()">Магазины, которые уже работают на Alwib</h1>
+        <p :class="subtitle()">
+          Находите интересные товары у независимых продавцов: выбирайте витрину, смотрите
+          ассортимент и переходите к покупкам.
+        </p>
+      </div>
+    </section>
+
+    <section :class="body()">
       <div :class="toolbar()">
         <div :class="searchWrap()">
           <svg
@@ -190,32 +262,28 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <div v-if="loading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="item in 6" :key="item" class="h-64 animate-pulse rounded-2xl bg-white" />
+      <div v-if="loading" :class="grid()">
+        <div v-for="item in 6" :key="item" :class="skeleton()" />
       </div>
 
-      <div v-else-if="errorMessage" class="rounded-2xl border border-[#fecaca] bg-white p-8 text-center">
-        <p class="text-[#b42318]">{{ errorMessage }}</p>
+      <div v-else-if="errorMessage" :class="stateError()">
+        <p class="text-danger">{{ errorMessage }}</p>
         <button
           type="button"
-          class="mt-5 rounded-lg bg-[#2f855a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#276749]"
+          :class="[cta(), 'mt-5 w-auto px-4']"
           @click="loadPage()"
         >
           Повторить
         </button>
       </div>
 
-      <div v-else-if="empty" class="rounded-2xl border border-dashed border-[#d0d5dd] bg-white p-10 text-center text-[#667085]">
+      <div v-else-if="empty" :class="stateBox()">
         {{ emptyMessage }}
       </div>
 
       <template v-else>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <article
-            v-for="store in stores"
-            :key="store.id"
-            class="relative flex min-h-80 flex-col rounded-2xl border border-[#eaecf0] bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
-          >
+        <div :class="grid()">
+          <article v-for="store in stores" :key="store.id" :class="card()">
             <div
               :class="views()"
               :title="`Просмотров: ${viewsFormatter.format(store.views)}`"
@@ -234,22 +302,37 @@ onBeforeUnmount(() => {
               <span class="sr-only">Просмотры:</span>
               <span>{{ viewsFormatter.format(store.views) }}</span>
             </div>
-            <div class="mb-6 flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e5e7eb] p-2 text-3xl font-extrabold text-[#2f855a]">
+
+            <div :class="logo()">
               <img
                 v-if="store.logoUrl"
                 :src="store.logoUrl"
                 :alt="`Логотип ${store.name}`"
-                class="size-full rounded-full object-cover"
+                class="size-full rounded-xl object-cover"
               >
               <span v-else>{{ logoFallback(store) }}</span>
             </div>
+
             <h2 :class="name()">{{ store.name }}</h2>
-            <p class="mt-3 line-clamp-4 text-[15px] leading-6 text-[#667085] py-3">{{ store.description }}</p>
+            <p :class="description()">{{ store.description }}</p>
+
             <RouterLink
               :to="{ name: 'storefront', params: { slug: store.slug } }"
-              class="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-[#2f855a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#276749]"
+              :class="[cta(), 'mt-5']"
             >
               Посмотреть
+              <svg
+                :class="ctaArrow()"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </RouterLink>
           </article>
         </div>
@@ -258,7 +341,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             :disabled="loadingMore"
-            class="rounded-lg border border-[#b7e4c7] bg-white px-5 py-3 text-sm font-bold text-[#276749] transition hover:bg-[#ecfdf3] disabled:cursor-wait disabled:opacity-60"
+            :class="loadMore()"
             @click="loadPage(true)"
           >
             {{ loadingMore ? 'Загружаем…' : 'Показать ещё' }}

@@ -55,52 +55,52 @@ async function submit() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-[#ecfdf5] flex items-center justify-center p-4">
-    <section class="w-full max-w-[440px] rounded-[20px] bg-white p-8 sm:p-10 shadow-[0_30px_70px_rgba(5,150,105,0.16)]">
+  <main class="min-h-screen bg-app flex items-center justify-center p-4">
+    <section class="w-full max-w-[440px] rounded-3xl border border-line bg-surface p-8 sm:p-10 shadow-[var(--app-shadow-lg)]">
       <template v-if="success">
-        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft text-primary">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
         </div>
-        <h1 class="text-center text-2xl font-extrabold tracking-tight text-zinc-900">Пароль обновлён</h1>
-        <p class="mt-2 text-center text-sm leading-6 text-zinc-500">Перенаправляем на страницу входа…</p>
+        <h1 class="text-center text-2xl font-extrabold tracking-tight text-ink">Пароль обновлён</h1>
+        <p class="mt-2 text-center text-sm leading-6 text-muted">Перенаправляем на страницу входа…</p>
       </template>
 
       <template v-else-if="!token">
-        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-danger-soft text-danger">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
         </div>
-        <h1 class="text-center text-2xl font-extrabold tracking-tight text-zinc-900">Ссылка недействительна</h1>
-        <p class="mt-2 text-center text-sm leading-6 text-zinc-500">Ссылка могла истечь или уже была использована. Запросите восстановление ещё раз.</p>
-        <RouterLink to="/auth" class="mt-7 block w-full rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700">Вернуться ко входу</RouterLink>
+        <h1 class="text-center text-2xl font-extrabold tracking-tight text-ink">Ссылка недействительна</h1>
+        <p class="mt-2 text-center text-sm leading-6 text-muted">Ссылка могла истечь или уже была использована. Запросите восстановление ещё раз.</p>
+        <RouterLink to="/auth" class="mt-7 block w-full rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-primary-contrast transition hover:bg-primary-hover">Вернуться ко входу</RouterLink>
       </template>
 
       <form v-else @submit.prevent="submit">
         <div class="mb-7">
-          <p class="text-sm font-bold text-emerald-600">Альвиб – Онлайн Витрина</p>
-          <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-zinc-900">Создайте новый пароль</h1>
-          <p class="mt-2 text-sm leading-6 text-zinc-500">Введите новый пароль для вашего аккаунта.</p>
+          <p class="text-sm font-bold text-primary">Альвиб – Онлайн Витрина</p>
+          <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-ink">Создайте новый пароль</h1>
+          <p class="mt-2 text-sm leading-6 text-muted">Введите новый пароль для вашего аккаунта.</p>
         </div>
 
-        <p v-if="error" class="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{{ error }}</p>
+        <p v-if="error" class="mb-5 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ error }}</p>
 
-        <label class="mb-5 block text-sm font-semibold text-zinc-700">
+        <label class="mb-5 block text-sm font-semibold text-ink">
           Новый пароль
           <div class="relative mt-2">
-            <input v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Минимум 6 символов" class="w-full rounded-xl border border-zinc-200 px-4 py-3 pr-12 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100" @input="error = ''" />
-            <button type="button" class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-zinc-500" @click="showPassword = !showPassword">{{ showPassword ? 'Скрыть' : 'Показать' }}</button>
+            <input v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Минимум 6 символов" class="w-full rounded-xl border border-line bg-surface px-4 py-3 pr-12 text-sm text-ink outline-none transition placeholder:text-faint focus:border-primary focus:ring-4 focus:ring-[var(--app-ring)]" @input="error = ''" />
+            <button type="button" class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-muted" @click="showPassword = !showPassword">{{ showPassword ? 'Скрыть' : 'Показать' }}</button>
           </div>
         </label>
 
-        <label class="block text-sm font-semibold text-zinc-700">
+        <label class="block text-sm font-semibold text-ink">
           Повторите пароль
           <div class="relative mt-2">
-            <input v-model="confirmPassword" :type="showConfirmPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Повторите пароль" :class="['w-full rounded-xl border px-4 py-3 pr-12 text-sm outline-none transition focus:ring-4', passwordsMatch === false ? 'border-red-400 focus:border-red-400 focus:ring-red-100' : 'border-zinc-200 focus:border-emerald-500 focus:ring-emerald-100']" @input="error = ''" />
-            <button type="button" class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-zinc-500" @click="showConfirmPassword = !showConfirmPassword">{{ showConfirmPassword ? 'Скрыть' : 'Показать' }}</button>
+            <input v-model="confirmPassword" :type="showConfirmPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Повторите пароль" :class="['w-full rounded-xl border px-4 py-3 pr-12 text-sm outline-none transition focus:ring-4', passwordsMatch === false ? 'border-danger focus:border-danger focus:ring-[var(--app-ring)]' : 'border-line focus:border-primary focus:ring-[var(--app-ring)]']" @input="error = ''" />
+            <button type="button" class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-muted" @click="showConfirmPassword = !showConfirmPassword">{{ showConfirmPassword ? 'Скрыть' : 'Показать' }}</button>
           </div>
-          <span v-if="passwordsMatch !== null" :class="['mt-2 block text-xs', passwordsMatch ? 'text-emerald-600' : 'text-red-500']">{{ passwordsMatch ? 'Пароли совпадают' : 'Пароли не совпадают' }}</span>
+          <span v-if="passwordsMatch !== null" :class="['mt-2 block text-xs', passwordsMatch ? 'text-primary' : 'text-danger']">{{ passwordsMatch ? 'Пароли совпадают' : 'Пароли не совпадают' }}</span>
         </label>
 
-        <button :disabled="loading" type="submit" class="mt-7 w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(16,185,129,0.3)] transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">{{ loading ? 'Сохраняем…' : 'Сохранить новый пароль' }}</button>
+        <button :disabled="loading" type="submit" class="mt-7 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-contrast shadow-[var(--app-shadow)] transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">{{ loading ? 'Сохраняем…' : 'Сохранить новый пароль' }}</button>
       </form>
     </section>
   </main>

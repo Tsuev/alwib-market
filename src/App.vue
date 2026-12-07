@@ -7,10 +7,13 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { initAppTheme } from '@/composables/useAppTheme'
 import { RouterView } from 'vue-router'
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import CookieNotice from '@/components/CookieNotice.vue'
+
+initAppTheme()
 
 onMounted(() => {
   // Скрываем inline прелоадер из index.html после монтирования Vue
